@@ -1,13 +1,16 @@
 ---
-import { getCollection } from "astro:content";
-
+import Arrow from "@/components/Arrow";
+import NoteList from "@/components/NoteList.astro";
 import WorkShowcase, { type ShowcaseProject } from "@/components/WorkShowcase";
+import { publishedNotes } from "@/data/notes";
+import { projectLinks, publishedWork } from "@/data/projects";
 import { EDUCATION, EXPERIENCE, SITE } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
-const projects = (await getCollection("work")).sort(
-  (a, b) => a.data.order - b.data.order,
-);
+const [work, notes] = await Promise.all([publishedWork(), publishedNotes()]);
+const projects = work
+  .filter(({ data }) => data.featuredOrder !== undefined)
+  .sort((a, b) => (a.data.featuredOrder ?? 0) - (b.data.featuredOrder ?? 0));
 
 const showcaseProjects: ShowcaseProject[] = projects.map((entry) => ({
   slug: entry.id,
@@ -15,15 +18,9 @@ const showcaseProjects: ShowcaseProject[] = projects.map((entry) => ({
   year: entry.data.year,
   subtitle: entry.data.subtitle,
   archNote: entry.data.archNote,
-  liveUrl: entry.data.liveUrl,
-  sourceUrl: entry.data.sourceUrl,
-  image: {
-    src: entry.data.primaryImage.src,
-    srcSet: entry.data.primaryImage.srcSet,
-    width: entry.data.primaryImage.width,
-    height: entry.data.primaryImage.height,
-    alt: entry.data.primaryImage.alt,
-  },
+  links: projectLinks(entry.data),
+  primaryImage: entry.data.primaryImage,
+  benchmark: entry.data.benchmark,
 }));
 ---
 
@@ -40,9 +37,10 @@ const showcaseProjects: ShowcaseProject[] = projects.map((entry) => ({
       </h1>
 
       <p class="mt-2.5 mb-0 max-w-[62ch] text-[0.96875rem] sm:text-[1rem] leading-[1.6] text-ink-secondary text-pretty">
-        Full-stack developer at <span class="text-ink">Inventra Inc.</span> in
-        Cagayan de Oro. Building TypeScript monorepos, background job queues,
-        and real-time web applications.
+        I’m a full-stack developer at <span class="text-ink">Inventra Inc.</span>, based in
+        Cagayan de Oro, Philippines. I build web applications and developer tools,
+        and spend my spare time figuring out how much performance I can squeeze
+        out of limited hardware.
       </p>
 
       <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.84375rem]">
@@ -91,7 +89,7 @@ const showcaseProjects: ShowcaseProject[] = projects.map((entry) => ({
           rel="noopener noreferrer"
           class="inline-link"
         >
-          GitHub &#8599;
+          GitHub
         </a>
         <a
           href={SITE.linkedinUrl}
@@ -99,7 +97,7 @@ const showcaseProjects: ShowcaseProject[] = projects.map((entry) => ({
           rel="noopener noreferrer"
           class="inline-link"
         >
-          LinkedIn &#8599;
+          LinkedIn
         </a>
         <a
           href={SITE.resumeUrl}
@@ -107,7 +105,7 @@ const showcaseProjects: ShowcaseProject[] = projects.map((entry) => ({
           rel="noopener noreferrer"
           class="inline-link"
         >
-          Resume &#8599;
+          Resume
         </a>
       </div>
     </section>
@@ -118,7 +116,15 @@ const showcaseProjects: ShowcaseProject[] = projects.map((entry) => ({
         Selected work
       </h2>
       <WorkShowcase client:load projects={showcaseProjects} />
+      <a class="inline-link mt-6 inline-block text-sm" href="/work/">View all projects <Arrow /></a>
     </section>
+
+    {notes.length > 0 && (
+      <section class="border-t border-border py-12 sm:py-16 grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
+        <h2 class="text-sm font-medium"><a class="quiet-link" href="/notes/">Engineering notes</a></h2>
+        <NoteList notes={notes.slice(0, 3)} />
+      </section>
+    )}
 
     <!-- Experience -->
     <section class="border-t border-border py-12 sm:py-16 grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">

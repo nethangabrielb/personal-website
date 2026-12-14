@@ -1,0 +1,74 @@
+---
+featuredOrder: 1
+title: DiffRadius
+year: "2026"
+dateRange: "2026"
+subtitle: See what a Git diff could affect before reviewing the code.
+summary: DiffRadius turns a Git diff into an interactive dependency map. It shows which files import the code you changed and suggests where to start reviewing.
+archNote: TypeScript · Static analysis · Dependency graphs · npm
+stack: [TypeScript, Git, Oxc, npm]
+sourceUrl: https://github.com/nethangabrielb/diff-radius
+links:
+  - { label: Guide, href: "https://nethangabrielb.github.io/diff-radius/" }
+  - { label: npm, href: "https://www.npmjs.com/package/diff-radius" }
+problem: A diff shows the lines that changed. It can leave out the most useful file to read next. For example, if a shared price formatter starts rounding to whole numbers, both the cart and the invoice may display different totals even when neither file appears in the patch.
+primaryImage:
+  src: /diff-radius-unified-1440.webp
+  srcSet: /diff-radius-unified-480.webp 480w, /diff-radius-unified-768.webp 768w, /diff-radius-unified-1440.webp 1440w
+  width: 1440
+  height: 817
+  alt: DiffRadius graph with two changed files, three importers and a new cycle beside the unified diff for core.ts.
+  caption: Selecting core.ts keeps its callers in view while you read the patch. The red edges mark a new cycle.
+gallery:
+  - src: /diff-radius-split-1440.webp
+    srcSet: /diff-radius-split-480.webp 480w, /diff-radius-split-768.webp 768w, /diff-radius-split-1440.webp 1440w
+    width: 1440
+    height: 817
+    alt: The same dependency graph with removals and additions in separate columns.
+    caption: Split view puts the old and new versions side by side.
+diagram:
+  ariaLabel: Local review from Git snapshots to the browser and pull request export
+  nodes:
+    - { id: git, label: Git comparison, lines: [Git comparison], detail: "Compare a local commit with the working tree or staged index. Record paths, renames and changed lines.", col: 0, row: 0 }
+    - { id: resolve, label: Resolution, lines: [Parse and resolve, JS and TS imports], detail: Resolve each revision separately so that an old import cannot accidentally pick up a new file., col: 1, row: 0 }
+    - { id: graph, label: Dependency graphs, lines: [Base and current, dependency graphs], detail: Edges point from importers to the local files they depend on., col: 2, row: 0 }
+    - { id: analysis, label: Impact analysis, lines: [Importer traversal, and cycle comparison], detail: Follow incoming edges from changed files and compare mutually dependent groups across revisions., col: 2, row: 1 }
+    - { id: review, label: Local review, lines: [Browser review], detail: Read changes in dependency order or select a connection to jump to the relevant import., col: 1, row: 1 }
+    - { id: export, label: Export, lines: [Mermaid and Markdown], detail: Copy the computed graph and risk table for a pull request after checking the paths., col: 0, row: 1 }
+  edges:
+    - { from: git, to: resolve }
+    - { from: resolve, to: graph }
+    - { from: graph, to: analysis }
+    - { from: analysis, to: review }
+    - { from: review, to: export }
+---
+
+### Start with a local comparison
+
+Run `npx diff-radius` in a Git checkout with a first commit and Node.js 22.12 or newer. The npm package includes the web app. By default it compares the working tree, including staged changes, with `HEAD`. Use `npx diff-radius --staged` to review just what you’re about to commit. A named base like `main` is a direct comparison against that local ref, not a remote fetch or a merge base.
+
+Use `npx diff-radius --watch` while revising a patch. Without watch mode, the graph stays tied to the original comparison. If the file on disk moves ahead of that snapshot, restart the CLI rather than reading an old graph against new code.
+
+### Keep both versions of the graph
+
+Git supplies the changes. The core package parses JavaScript and TypeScript references and uses Oxc to resolve them against separate filesystem layouts for the two revisions. A reference can cross a workspace boundary, follow a TypeScript path alias, or pass through a file that re-exports another module’s symbols. Recording the import line as well as the two paths lets the reviewer jump from an edge to the code that created it.
+
+That separation matters when a file disappears. A graph of the current checkout alone would lose the very connection that tells you which unchanged caller still imports the deleted file.
+
+DiffRadius preserves relevant old references for impact analysis. It uses only current edges to find cycles, then compares the members of each mutually dependent group with the base, accounting for renamed paths. Otherwise a deleted import could make a cycle look live.
+
+### Read dependencies first
+
+The map starts at changed files and follows imports backwards to callers. The initial view shows one hop by default. Expand it to see indirect consumers, up to three hops. The review order goes the other way: it puts changed dependencies before the changed files that use them, grouping cycles where no strict order exists.
+
+Select an edge to inspect the import, switch between unified and split diffs, and mark a file reviewed with `r`. Review marks stay in the browser and depend on file content, so editing a file invalidates its mark.
+
+### Distinguish a touched export from a broken API
+
+The analyzer checks whether changed lines overlap an exported declaration in either revision. Editing the body of an exported function can flag it even if its signature stays the same. Conversely, a change inside a private helper can alter the result without touching the export. The count tells a reviewer where to look, not whether callers are compatible.
+
+### Decide what to share
+
+Analysis runs locally without an account or telemetry. Export produces a Mermaid diagram and a Markdown table of changed files, touched exports, direct and indirect callers, and new versus existing cycles. Both cover the full computed graph, even when the screen is filtered. Check paths before pasting them into a pull request.
+
+The map is a guide to possible impact. A computed import path can be invisible, and a resolved caller might never use the export you changed. For a worked example, see [how DiffRadius finds the impact of a code change](/notes/how-diffradius-analyzes-code-changes/). For programmatic use, the analyzer is available as <a href="https://www.npmjs.com/package/@diff-radius/core" target="_blank" rel="noopener noreferrer">@diff-radius/core</a>.

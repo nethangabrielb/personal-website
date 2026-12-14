@@ -1,0 +1,42 @@
+---
+title: How DiffRadius finds the impact of a code change
+description: Trace a change through a shared formatter, an unchanged intermediary, and a cycle. The direction you follow depends on the question you’re asking.
+---
+
+Suppose a patch changes a currency formatter and the checkout page. The formatter now expects cents instead of dollars. Checkout still calls `totalLabel`, just as it did before. Which file would you open next?
+
+Here’s a small example. An arrow means “imports,” and the asterisks mark the two files in the diff.
+
+<pre><code>{`checkout.ts* -> labels.ts -> money.ts*
+invoice.ts   -> labels.ts
+receipt.ts   -> money.ts*`}</code></pre>
+
+I’d open `labels.ts`. It’s the place to check whether `totalLabel` converts the amount before calling the formatter. It also tells me that an invoice could be wrong even if checkout looks fine. Neither the helper nor the invoice changed.
+
+## Reverse the arrows to find consumers
+
+An import statement answers “what does this file need?” Starting at `money.ts`, that question takes us away from the callers. Build a second lookup instead. For each edge from A to B, add A to the set of importers of B.
+
+For `money.ts`, the lookup returns `labels.ts` and `receipt.ts`. Looking up `labels.ts` returns `checkout.ts` and `invoice.ts`. The next decision is where to start counting.
+
+DiffRadius puts **all changed files at distance zero** before following any reverse edges. In this example the first frontier contains both `checkout.ts` and `money.ts`. The next contains `labels.ts` and `receipt.ts`. The last contains only `invoice.ts`: checkout already has a shorter distance, zero.
+
+That’s a multi-source breadth-first traversal. Mark a file when you first discover it, and a second route can’t overwrite a shorter one. A cycle can’t keep adding the same files to the queue either. The analyzer stops expanding at its configured depth, up to three hops. Reducing the visible depth later hides results without recomputing them.
+
+## Distance doesn’t give you a reading order
+
+Both changed files have the same distance. Sorting by distance, or by path, would miss the reason to review `money.ts` first. Even filtering the graph to changed files before sorting would lose the connection: the only path between them runs through an unchanged file.
+
+The ordering code follows dependencies through unchanged intermediaries until it reaches another changed dependency. That gives checkout a prerequisite: read the formatter first. Only changed files count toward review progress, so the helper can explain the ordering without becoming an extra checkbox.
+
+## A cycle changes the unit of review
+
+Now imagine `money.ts` imports a locale constant from `labels.ts`. Each file can reach the other. There is no order that puts every dependency first. A useful fallback is to treat the mutually reachable files as one group, order the groups, and keep downstream callers waiting until the group’s changed members have been reviewed.
+
+The same grouping answers a different question: did this patch introduce a cycle? DiffRadius compares sorted member sets against the base revision after mapping renamed paths. A rename alone needn’t trigger a warning. An extra internal edge in an existing group with exactly the same members won’t register as a new group, either. That distinction matters when reading the warning count.
+
+## Use the graph to choose a test
+
+I’d test a non-round amount, say 1,235 cents, through both invoice and checkout. A graph can tell me that each path reaches the formatter. It can’t tell me whether either caller divided by 100 twice. Even a perfect import map wouldn’t capture that contract, and computed module paths can be missing from the map altogether.
+
+The <a href="https://github.com/nethangabrielb/diff-radius/blob/main/packages/core/src/graph.ts" target="_blank" rel="noopener noreferrer">graph routines</a> implement traversal and ordering. The <a href="https://github.com/nethangabrielb/diff-radius/blob/main/packages/core/src/analyze.ts" target="_blank" rel="noopener noreferrer">analyzer</a> compares revisions and handles removed paths. The [DiffRadius case study](/work/diff-radius/) shows how those results appear in a review.

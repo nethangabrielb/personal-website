@@ -1,0 +1,100 @@
+---
+featuredOrder: 2
+title: Qwen4 AD107 Forge
+year: "2026"
+dateRange: Dec 2026
+subtitle: Running a 35B language model on a laptop with 6 GB of VRAM.
+summary: I adapted Basalt-Ada to run Qwen4-35B-A3B locally on a Windows laptop. The challenge was keeping enough of the model close to the GPU without forcing Windows to page memory to disk.
+archNote: C++ · CUDA · Python · Local inference
+stack: [C++, CUDA, Python, PowerShell, CMake, Basalt-Ada]
+links:
+  - { label: Benchmarks, href: "https://github.com/nethangabrielb/qwen4-ad107-forge/blob/main/docs/BENCHMARKS.md" }
+  - { label: Demo, href: "https://github.com/user-attachments/assets/f4f642df-f224-4329-8579-9e9cd1687e36" }
+sourceUrl: https://github.com/nethangabrielb/qwen4-ad107-forge
+problem: The RTX 4050 Laptop GPU has 6 GB of video memory. The laptop also has a single 16 GB stick of DDR5-5200, shared with Windows 11 and every open application. Even the quantized model pack exceeds both pools combined. Loading everything up front would leave the operating system moving pages in and out of memory during generation.
+benchmark:
+  model: Qwen4-35B-A3B
+  hardware: RTX 4050 Laptop · 6 GB VRAM
+  host: Core i5-13420H · 16 GB DDR5
+  context: 16K
+  structured: 106.36
+  conversation: 47.15
+gallery: []
+diagram:
+  ariaLabel: Memory resources used by Basalt-Ada on the RTX 4050 laptop
+  nodes:
+    - { id: nvme, label: NVMe storage, lines: [PCIe 4.0 NVMe, Q8_0 Engram], detail: The engine reads Engram data on demand rather than keeping the entire table in physical RAM., col: 0, row: 0 }
+    - { id: engine, label: Inference engine, lines: [Basalt-Ada, qwen4exp], detail: Coordinates expert placement and verifies draft tokens while serving a local OpenAI-compatible endpoint., col: 1, row: 0 }
+    - { id: gpu, label: GPU memory, lines: [RTX 4050 Laptop, 6 GB GDDR6], detail: "The AD107 GPU shares space between expert weights, attention state, draft model and CUDA work buffers.", col: 2, row: 0 }
+    - { id: ram, label: System memory, lines: [Host expert cache, 16 GB DDR5], detail: Keep frequently needed weights in physical RAM while leaving headroom for Windows and the serving process., col: 1, row: 1 }
+  edges:
+    - { from: nvme, to: engine }
+    - { from: engine, to: gpu }
+    - { from: engine, to: ram }
+---
+
+### What belongs in fast memory
+
+Qwen4-35B-A3B is a mixture-of-experts model. Each token uses only a subset of the expert weights. That makes it useful to keep frequently selected experts in VRAM, cache others in system RAM, and stream the separate Q8_0 Engram table from NVMe as needed. The baseline pack occupies 34.50 GiB on disk, including 20.27 GiB for the Engram.
+
+A cache miss doesn’t always mean copying a whole expert to the GPU. On Basalt-Ada’s device-planned path for supported formats, the Core i5 can compute the missing expert’s contribution in RAM. The GPU reads the partial result over PCIe and combines it with its own work. That makes CPU scheduling relevant even during GPU inference.
+
+<a href="https://github.com/KurrynDev13/Basalt-Ada" target="_blank" rel="noopener noreferrer">Basalt-Ada</a> is KurrynDev13’s Ada adaptation of Jesús Gulfo’s Basalt inference engine. It provides expert routing and speculative decoding. My baseline uses Unsloth’s quantized weights and RadixArk’s DFlash2 drafter. DFlash2 proposes several tokens for the target model to verify together. It uses memory that could otherwise hold experts, so its value depends on how much of each proposal survives verification.
+
+### What I changed
+
+My work covers the Windows C++/CUDA patches, laptop-specific configurations, Python benchmark and telemetry tools, and PowerShell launchers. One patch makes the engine’s additional desktop RAM reservations configurable. The 64K profile keeps a 768 MiB host reserve, limits the checkpoint pool to 256 MiB and disables the conversation cache. That frees space for experts without removing the operating system’s reserve.
+
+A second patch addresses a Windows display driver scheduling problem. A CUDA verification graph could be waiting for a host signal while the host tried to submit more work behind that graph. The patch moves sampling out of the wait, defers the draft commit and changes when adaptive copies can run. These changes are specific to Windows. The <a href="https://github.com/nethangabrielb/qwen4-ad107-forge/blob/main/docs/ARCHITECTURE_AUDIT.md" target="_blank" rel="noopener noreferrer">architecture audit</a> separates them from upstream work on CUDA kernels and paged attention. For long runs, a watchdog stops the benchmark if free physical RAM drops below 1.20 GiB, the GPU reaches 82°C, or the CPU stays at or above 88°C. Those are project limits for this laptop, not recommended thresholds for other machines.
+
+### Pack models without loading them twice
+
+The laptop’s memory limit also applies when preparing weights. My Swift converter adapts 20 attention projection tensors from BF16 to Q8_0 and reuses the existing Engram and drafter. The verification run compared 1,022 tensors against the expected conversion and found no differences. That checks the pack, not the quality of the generated text.
+
+For the Panda-1 writing profile, the <a href="https://github.com/nethangabrielb/qwen4-ad107-forge/blob/main/scripts/merge_lora_into_basalt.py" target="_blank" rel="noopener noreferrer">adapter merger</a> applies a LoRA update to the affected weights in floating point, then quantizes them back to their original formats. It streams untouched sections into the new file and can verify them byte for byte. There’s no need to download a second copy of the base model.
+
+### Measure one change at a time
+
+For patch comparisons I used four runs in A, B, B, A order, with A as the control. This balances a steady drift over time. On the older `b79df2a0` build, the compact RAM patch moved prompt processing from 471.7 to 505.3 tok/s and chat from 41.59 to 42.07 tok/s. Pinning workers to selected cores slowed chat in all three layouts tested. I kept the memory change and dropped the pinning.
+
+The figures below are my project measurements, not independent results. Both rows use the baseline UD-IQ2_S pack, DFlash2 and Basalt-Ada `v0.7.2-ada.6+` (benchmark revision `2c0ddeb35`), with about 5.2 GiB of VRAM free before launch.
+
+<table>
+  <caption>Throughput in tokens per second</caption>
+  <thead><tr><th scope="col">Context</th><th scope="col">Prompt</th><th scope="col">Chat</th><th scope="col">Structured</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">16K</th><td>875.1</td><td>47.15</td><td>106.36</td></tr>
+    <tr><th scope="row">64K</th><td>1,006–1,061</td><td>32.1</td><td>35.1</td></tr>
+  </tbody>
+</table>
+
+The 16K run used `basalt-bench` with a 4,096-token prompt test and a separate 7,230-token structured fixture. Peak GPU temperature was 59°C. The 64K profile allows 65,536 tokens and processed about 57,700 tokens of C++, CUDA, and Markdown documentation in 9,216-token chunks. These are different prompt workloads. The structured peak is not a chat speed or a measure of time to first reply.
+
+### Choosing a 64K profile
+
+The four packs favor different workloads. In a separate comparison with 5.1–5.2 GiB free before launch, the baseline processed the long prompt fastest. SC117 led on chat, while Panda-1 led on structured output.
+
+<table>
+  <caption>64K decoding by model pack, tokens per second</caption>
+  <thead><tr><th scope="col">Pack</th><th scope="col">Chat</th><th scope="col">Structured</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Baseline</th><td>32.1</td><td>35.1</td></tr>
+    <tr><th scope="row">SC117</th><td>36.6</td><td>39.8</td></tr>
+    <tr><th scope="row">Swift</th><td>33.9</td><td>35.6</td></tr>
+    <tr><th scope="row">Panda-1</th><td>33.9</td><td>41.9</td></tr>
+  </tbody>
+</table>
+
+Generation speed alone can give the wrong ranking. On five coding prompts with the `xhigh` reasoning setting, Swift produced fewer tokens and finished in 131.77 seconds on average versus 148.41 for SC117. Only two Swift answers and one SC117 answer passed the automated tests. That small sample is a reason to measure correctness alongside time, not a general model ranking.
+
+### Stability and quality
+
+A separate tuned 16K evaluation passed 442 of 541 IFEval prompts under strict scoring (81.70%) and 727 of 834 individual instructions (87.17%). An eight-turn API stress test completed without a reported stall. At roughly 61K context, the model recalled the inserted text exactly at 10%, 50%, and 90% of the input. Three retrieval checks can’t establish reasoning quality across a long document.
+
+The remaining constraint is memory competition. Longer conversations need more attention state, desktop applications take VRAM, and fetching weights over PCIe 4.0 x8 costs time. See [how to interpret the laptop benchmarks](/notes/running-a-35b-model-on-6gb-vram/) for a comparison under memory pressure.
+
+### Reproduce the setup
+
+Start with the <a href="https://github.com/nethangabrielb/qwen4-ad107-forge#reproducing-from-scratch-native-windows-11-x64" target="_blank" rel="noopener noreferrer">Windows build instructions</a>. Run `python ad107_forge.py audit`, check out upstream `cc07e2290`, apply both patches from `patches/ada6-64k`, and build `basalt` and `basalt-bench` with CMake and Ninja for CUDA architecture 89. Pack the baseline weights, Engram and drafter, then set local paths in a copy of <a href="https://github.com/nethangabrielb/qwen4-ad107-forge/blob/main/basalt_ad107_64k.example.json" target="_blank" rel="noopener noreferrer">the 64K configuration</a>. For laptop-only use, set the server host to `127.0.0.1` before starting it.
+
+The current `qwen4 chat` launcher defaults to 64K. For a comparison with the table, match the benchmark revision, profile, free memory and fixture in the benchmark log. The legacy 16K launcher uses an older engine revision.

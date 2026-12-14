@@ -117,6 +117,88 @@
   text-decoration-color: var(--border-strong);
 }
 
+header > div > a.font-mono,
+footer a,
+header > a.quiet-link,
+article > a.quiet-link,
+h2 > a.quiet-link,
+h3 > a,
+a.primary-link,
+section > a.inline-link,
+a[target="_blank"]:not(.prose-decisions a) {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}
+
+/* Decorative SVG avoids relying on the arrow coverage of a visitor’s fonts. */
+a[target="_blank"]::after {
+  content: "";
+  display: inline-block;
+  width: 0.84em;
+  height: 0.84em;
+  margin-inline-start: 0.2em;
+  vertical-align: -0.04em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13 13 3M4 3h9v9'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.prose-decisions {
+  overflow-wrap: anywhere;
+}
+
+.prose-decisions :is(h2, h3) {
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.prose-decisions > * + :is(h2, h3) {
+  margin-top: 2.25rem;
+}
+
+.prose-decisions a {
+  color: var(--ink);
+  text-decoration: underline var(--border-strong);
+  text-underline-offset: 3px;
+}
+
+.prose-decisions a:hover {
+  text-decoration-color: currentColor;
+}
+
+.prose-decisions pre {
+  max-width: 100%;
+  overflow-x: auto;
+  background: var(--surface);
+  border-radius: 4px;
+  padding: 1rem;
+  line-height: 1.5;
+}
+
+.prose-decisions table {
+  width: 100%;
+  font-size: clamp(0.8125rem, 2vw, 0.9375rem);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink-secondary);
+}
+
+.prose-decisions :is(th, td, caption) {
+  padding: 0.6rem 0.15rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose-decisions :is(th, caption) {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.prose-decisions :is(th:first-child, caption) {
+  text-align: left;
+}
+
 .prose-decisions > * + * {
   margin-top: 1rem;
 }

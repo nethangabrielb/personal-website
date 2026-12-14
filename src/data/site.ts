@@ -22,15 +22,14 @@ export const SITE = {
   name: "Nethan Bagasbas",
   fullName: "Nethan Gabriel B. Bagasbas",
   siteUrl: "https://nethangabrielb.dev",
-  location: "Cagayan de Oro, PH",
   email: "contact@nethangabrielb.dev",
   githubUrl: "https://github.com/nethangabrielb",
-  linkedinUrl: "https://linkedin.com/in/nethangabrielb",
+  linkedinUrl: "https://www.linkedin.com/in/nethangabrielb",
   resumeUrl: "/bagasbas-resume.pdf",
-  defaultTitle: "Nethan Bagasbas",
+  defaultTitle: "Nethan Bagasbas — Full-Stack Developer",
   defaultDescription:
-    "Full-stack developer building TypeScript monorepos, background job queues, and real-time web applications.",
-  ogImage: "/personal-website.png",
+    "Full-stack developer based in Cagayan de Oro, Philippines, building web applications, developer tools, and local AI inference projects.",
+  ogImage: "/portfolio-social.png",
 } as const;
 
 export const PORTRAIT = {
@@ -47,24 +46,24 @@ export const EXPERIENCE: ExperienceItem[] = [
     period: "Oct 2026 — Present",
     role: "Junior Web Developer",
     company: "Inventra Inc.",
-    location: "Cagayan de Oro",
+    location: "Remote · Contract",
     description:
-      "Maintaining React applications and building Next.js frontend features integrated with Firebase (Firestore, Auth, Cloud Functions, Storage). Managing state and responsive UI with Context API, Zustand/Redux, and Tailwind CSS alongside debugging, code reviews, and daily sprint coordination.",
+      "Develop and maintain education platforms using React, Next.js, TypeScript, and Firebase. Work across frontend architecture, backend services, authentication, and data access. Improve application performance and production reliability, and contribute to shared components and development workflows.",
   },
   {
     period: "Sep 2025 — Dec 2025",
     role: "Freelance Web Developer",
     location: "Remote",
     description:
-      "Designed and shipped SEO-focused client websites end-to-end from technical specification to production deployment using Astro, Sanity CMS, React, and Tailwind CSS.",
+      "Designed and built client websites from initial requirements through deployment. Used Astro, React, Sanity, and Tailwind CSS to create responsive sites that clients could update themselves, with a focus on accessibility, performance, and SEO.",
   },
   {
     period: "Jun 2025 — Aug 2025",
     role: "Full-Stack Developer Intern",
     company: "Syntactics Inc.",
-    location: "Cagayan de Oro",
+    location: "Cagayan de Oro, Philippines",
     description:
-      "Contributed to enterprise web application modules across React, Next.js, and Laravel. Refactored shared frontend hooks and component boundaries, implemented REST API endpoints and file upload workflows, and shipped changes through team code reviews.",
+      "Contributed to enterprise web applications using React, Next.js, Laravel, and CodeIgniter. Built reusable interface components, refactored shared application logic, implemented REST APIs, and integrated cloud storage as part of an established engineering team.",
   },
 ];
 
@@ -74,41 +73,29 @@ export const EDUCATION: EducationItem[] = [
     title: "B.S. Computer Science",
     institution: "USTP-CDO",
     description:
-      "Graduated Cum Laude. Computer Science Best Thesis Award and 4-time Dean's Lister.",
+      "Graduated Cum Laude in June 2026. Four-time Dean’s Lister.",
   },
   {
     period: "2023 — 2025",
     title: "The Odin Project",
     description:
-      "Completed the full-stack JavaScript curriculum through project-driven work across TypeScript, React, Node.js, relational databases, and authentication.",
+      "Completed the Full Stack JavaScript curriculum by building applications with JavaScript, React, Node.js, relational databases, and authentication.",
   },
 ];
 
 export const ABOUT = {
   paragraphs: [
-    "I'm a software developer from Nasipit, Agusan del Norte, currently based in Cagayan de Oro. I studied Computer Science at USTP—graduating Cum Laude with the Best Thesis Award for work on lightweight plant disease severity estimation—while building full-stack fundamentals through The Odin Project.",
-    "Most of my work sits at the boundary between frontend craft and backend reliability: TypeScript monorepos, relational and document schemas, real-time sockets, and AI workflows that behave deterministically in production.",
+    "I’m Nethan, a full-stack developer based in the Philippines.",
+    "I studied Computer Science at USTP, where I graduated Cum Laude. Alongside university, I completed The Odin Project’s full-stack JavaScript curriculum.",
+    "At Inventra, I build and maintain education software. Most days I work with TypeScript, React, and databases, looking for ways to make existing systems faster and more reliable.",
   ],
   stack: [
-    {
-      category: "Frontend",
-      items:
-        "React 19, Next.js, Astro, TypeScript, Tailwind CSS, TanStack Query, Zustand, Redux, React Hook Form",
-    },
-    {
-      category: "Backend & Data",
-      items:
-        "Node.js, NestJS, Express 5, Firebase, PostgreSQL, MongoDB, Prisma, Redis, BullMQ, Socket.IO, Zod",
-    },
-    {
-      category: "Infrastructure",
-      items: "Docker, DigitalOcean, Vercel, pnpm Workspaces, Git, Linux / SSH",
-    },
-    {
-      category: "AI & Research",
-      items:
-        "Vercel AI SDK, Mistral AI, Structured LLM Outputs, Python, TensorFlow, OpenCV, llama.cpp",
-    },
+    { category: "Languages", items: "TypeScript, JavaScript, Python, C++, SQL, PHP" },
+    { category: "Frontend", items: "React, Next.js, Astro, Tailwind CSS, TanStack Query" },
+    { category: "Backend", items: "Node.js, NestJS, Express, Laravel, Firebase, GraphQL" },
+    { category: "Data", items: "PostgreSQL, MongoDB, Redis, Prisma, Supabase" },
+    { category: "Systems & AI", items: "CUDA, CMake, llama.cpp, TensorFlow, OpenCV, structured AI outputs" },
+    { category: "Infrastructure", items: "Docker, GitHub Actions, Cloudflare R2, Vercel, Linux" },
   ] satisfies StackRow[],
   colophon:
     "Set in Geist and IBM Plex Mono. Built with Astro, MDX, and Tailwind CSS.",

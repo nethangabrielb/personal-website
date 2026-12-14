@@ -29,7 +29,8 @@ const diagramEdgeSchema = z.object({
 const work = defineCollection({
   loader: glob({ base: "./src/content/work", pattern: "**/*.mdx" }),
   schema: z.object({
-    order: z.number().int().positive(),
+    featuredOrder: z.number().int().positive().optional(),
+    draft: z.boolean().default(false),
     title: z.string(),
     year: z.string(),
     dateRange: z.string(),
@@ -37,18 +38,32 @@ const work = defineCollection({
     summary: z.string(),
     archNote: z.string(),
     stack: z.array(z.string()),
-    metaStack: z.string(),
-    liveUrl: z.url(),
+    links: z.array(z.object({ label: z.string(), href: z.url() })),
     sourceUrl: z.url(),
     problem: z.string(),
-    primaryImage: screenshotSchema,
+    primaryImage: screenshotSchema.optional(),
+    benchmark: z.object({
+      model: z.string(), hardware: z.string(), host: z.string(),
+      context: z.string(), structured: z.number(), conversation: z.number(),
+    }).optional(),
     gallery: z.array(screenshotSchema),
     diagram: z.object({
       ariaLabel: z.string(),
       nodes: z.array(diagramNodeSchema).min(2),
       edges: z.array(diagramEdgeSchema).min(1),
     }),
+  }).refine(({ primaryImage, benchmark }) => Boolean(primaryImage) !== Boolean(benchmark),
+    "Choose one preview: primaryImage or benchmark"),
+});
+
+const notes = defineCollection({
+  loader: glob({ base: "./src/content/notes", pattern: "**/*.mdx" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    published: z.iso.date().optional(),
+    draft: z.boolean().default(false),
   }),
 });
 
-export const collections = { work };
+export const collections = { work, notes };

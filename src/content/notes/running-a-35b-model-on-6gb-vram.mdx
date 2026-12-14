@@ -1,0 +1,55 @@
+---
+title: Running a 35B language model on a 6 GB laptop GPU
+description: How free video memory, draft acceptance, and prompt length change what a local inference benchmark tells you.
+---
+
+Two runs on the same 6 GB RTX 4050 Laptop GPU had room for 868 and 1,975 expert slots respectively. The chip didn’t change. The Windows desktop was using part of it.
+
+That’s why the first number I’d record when comparing local inference runs is **free VRAM before launch**. It’s a better starting point than the number on the box. It still leaves two other budgets to account for.
+
+## Follow one request through memory
+
+Qwen4-35B-A3B routes a token to a subset of its experts. Think of an expert as a set of weights needed for one part of the computation. The GPU can reuse resident weights immediately. When the next token needs a different set, the engine may have to move data over PCIe. A slot is room to keep an expert close for another use.
+
+Host RAM gives the engine a second place to keep useful weights. On this laptop it’s a single 16 GB DDR5 module. Windows, the server, and the rest of the desktop need some of it too. Filling the last available gigabyte with a cache can backfire if Windows has to evict pages the server will touch on its next request.
+
+Storage plays two very different roles here. Basalt-Ada can deliberately stream the Q8_0 Engram table from NVMe, avoiding a permanent 20.27 GiB allocation. Under memory pressure, the operating system can also page out data that the engine expects to have in RAM. The first is part of the plan. The second can turn an ordinary memory access into an unplanned disk read. A report of zero expert spill doesn’t mean zero disk activity.
+
+## Compare like with like
+
+Here are two 16K runs from my <a href="https://github.com/nethangabrielb/qwen4-ad107-forge/blob/main/docs/BENCHMARKS.md" target="_blank" rel="noopener noreferrer">benchmark log</a> with the baseline model pack and engine revision `2c0ddeb35`. The two right columns measure generated tokens per second.
+
+<table>
+  <caption>RTX 4050 Laptop, 16K context, DFlash2 enabled</caption>
+  <thead><tr><th scope="col">Free VRAM</th><th scope="col">Slots</th><th scope="col">Chat</th><th scope="col">Structured</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">3.9 GiB</th><td>868</td><td>38.05</td><td>73.14</td></tr>
+    <tr><th scope="row">5.2 GiB</th><td>1,975</td><td>47.15</td><td>106.36</td></tr>
+  </tbody>
+</table>
+
+The useful comparison is down a column. Comparing 38.05 with 106.36 would change both the memory conditions and the task. Even within a column, these runs describe two desktop states, not a controlled estimate of the value of one extra slot.
+
+For a code patch, keep the model pack, prompt fixture, sampling settings, and initial memory conditions fixed. Run the control, the patch twice, then the control again. Both versions now have the same average position in the sequence. That helps with steady thermal drift, but a background application starting halfway through can still invalidate the comparison. Keep the individual runs and the memory trace.
+
+## Eliminate unsafe runs before ranking the rest
+
+The <a href="https://github.com/nethangabrielb/qwen4-ad107-forge/blob/main/ad107_forge.py" target="_blank" rel="noopener noreferrer">16K tuning script</a> runs a bounded set of configurations and tracks minimum free physical RAM. A run that fails or crosses the memory floor can’t win. For the remaining candidates, the script weights conversational throughput at 55% and structured throughput at 45%, then reruns the winner with the 4,096-token prompt test included.
+
+Those weights express a preference. A developer mostly summarizing long documents might care much more about prefill. The useful part of the method is keeping a hard constraint out of the weighted average. An extra ten tokens per second can never compensate for a configuration that pushes the laptop into paging.
+
+## When a second model earns its memory
+
+DFlash2 spends some of that scarce capacity proposing several tokens at once. The target model verifies the proposal. The useful quantity is how many output tokens you get per verification step, divided by the time spent drafting and verifying. If most proposals fail early, the draft model still takes up space and does work.
+
+A structured fixture with predictable continuations and a free-form conversation can therefore have very different throughput. The 106.36 result belongs to the structured fixture. For an interactive chat on a relatively idle desktop, 47.15 is the relevant measurement from this pair. Neither number predicts how long you’ll wait for the first word after pasting a long document.
+
+## Budget for the prompt separately
+
+Prompt processing, or prefill, builds the attention state used during generation. The longer the conversation, the more state the engine needs to retain. The 64K configuration uses a paged key/value cache with a resident setting of 20,480 tokens. That setting describes placement, not the maximum context length.
+
+The distinction showed up under desktop load. With about 3.9 GiB of VRAM free, letting the engine size the `k8v4` cache automatically produced a 51,200-token ceiling. A request near 60K was refused. Setting a resident budget let the engine serve a 59,614-token conversational prompt. It took 154.5 seconds to process, a reminder that fitting a request and serving it quickly are different tests.
+
+With more VRAM free in the separate baseline long-context run, processing about 57,700 prompt tokens took roughly 54 seconds. Decoding conversation at full context then ran at 32.1 tokens per second. At that rate another 320 tokens would take about ten seconds, ignoring serving overhead. That’s an illustration, not a timed end-to-end request. For that kind of workload, improving prompt ingestion could save more waiting than a small gain in decoding speed.
+
+Before picking a configuration, I’d replay the kind of request it has to serve, record time to first token and sustained generation separately, then repeat with the usual desktop applications open. The [Forge case study](/work/qwen4-ad107-forge/) covers the Windows patches, quality checks, and reproduction steps.

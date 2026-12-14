@@ -1,0 +1,35 @@
+---
+import { additionalWork, projectLinks, publishedWork } from "@/data/projects";
+import { SITE } from "@/data/site";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const projects = [
+  ...(await publishedWork()).map(({ id, data }) => ({
+    ...data, path: `/work/${id}/`, resources: projectLinks(data),
+  })),
+  ...additionalWork.map((item) => ({
+    ...item, path: null, resources: [{ label: "Source", href: item.sourceUrl }],
+  })),
+].sort((a, b) => parseInt(b.year) - parseInt(a.year) || a.title.localeCompare(b.title));
+---
+<BaseLayout kind="CollectionPage" title={`Software projects and case studies — ${SITE.name}`}
+  description="Explore Nethan Bagasbas’s software projects, from Git dependency analysis and local AI inference to full-stack web applications. Includes source code and case studies."
+  canonicalPath="/work/">
+  <div class="mx-auto w-full max-w-[1080px] px-6 pt-10 sm:px-10 sm:pt-14">
+    <h1 class="mb-10 text-2xl font-medium tracking-tight sm:text-[1.625rem]">Projects</h1>
+    <ul class="border-t border-border divide-y divide-border">
+      {projects.map((item) => (
+        <li class="grid gap-2 py-6 sm:grid-cols-[160px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)] sm:gap-10">
+          <span class="mono-data text-ink-muted">{item.year}</span>
+          <div>
+            <h2 class="font-medium">{item.path ? <a class="primary-link" href={item.path}>{item.title}</a> : item.title}</h2>
+            <p class="mt-1 max-w-[64ch] text-[0.9375rem] text-ink-secondary">{item.subtitle}</p>
+            <div class="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-[0.84375rem]">
+              {item.resources.map(({ label, href }) => <a class="quiet-link" href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>

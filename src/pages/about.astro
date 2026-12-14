@@ -5,8 +5,9 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 
 <BaseLayout
   title={`About — ${SITE.name}`}
-  description="Background, technical stack, and colophon for Nethan Bagasbas."
-  canonicalPath="/about"
+  kind="ProfilePage"
+  description="Nethan Bagasbas is a full-stack developer based in the Philippines. He builds education software at Inventra, developer tools, and local AI inference projects."
+  canonicalPath="/about/"
 >
   <article class="w-full max-w-[1080px] mx-auto px-6 sm:px-10">
     <section class="pt-10 pb-12 sm:pt-14 sm:pb-16 grid grid-cols-1 gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
@@ -17,12 +18,14 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
       </div>
 
       <div class="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_220px] md:gap-10 items-start">
-        <div class="min-w-0 max-w-[60ch] space-y-4 text-[0.96875rem] leading-[1.65] text-ink-secondary">
+        <div class="flex min-w-0 max-w-[60ch] flex-col gap-3 text-[0.96875rem] leading-[1.65] text-ink-secondary sm:gap-4">
           {
             ABOUT.paragraphs.map((paragraph) => (
               <p class="m-0 text-pretty">{paragraph}</p>
             ))
           }
+          <p>Outside work, I tend to build things I want to use myself. I made <a class="inline-link" href="/work/diff-radius/">DiffRadius</a> to see what a Git change could affect. My latest experiment is <a class="inline-link" href="/work/qwen4-ad107-forge/">running a 35B language model on my RTX 4050 laptop</a>.</p>
+          <p>I enjoy working with constraints. They’re usually where things get interesting.</p>
         </div>
 
         <div class="max-w-[220px] w-full aspect-[4/5] overflow-hidden rounded-[6px] border border-border-strong bg-surface">

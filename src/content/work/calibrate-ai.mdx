@@ -1,11 +1,11 @@
 ---
-order: 2
+featuredOrder: 4
 title: "Calibrate AI"
 year: "2026"
 dateRange: "Mar – Jun 2026"
-subtitle: "Schema-validated resume evaluation and job application pipeline tracker."
-summary: "Job application pipeline tracker and resume evaluator built around deterministic LLM outputs. Uses Zod runtime schemas, an anti-inflation scoring rubric, and Upstash Redis rate limiting to keep Mistral AI evaluations predictable and bounded."
-archNote: "Next.js App Router · Zod validation gate · Upstash Redis rate-limited Mistral AI"
+subtitle: "Evaluate resumes, compare revisions, and track job applications."
+summary: "Calibrate AI compares a resume with a job description, keeps feedback tied to each revision, and tracks the application through the hiring process."
+archNote: "Next.js · PostgreSQL · Prisma · Structured AI outputs"
 stack:
   - "Next.js"
   - "TypeScript"
@@ -14,10 +14,10 @@ stack:
   - "Mistral AI"
   - "Upstash Redis"
   - "Better Auth"
-metaStack: "Next.js, PostgreSQL, Prisma, Mistral AI, Upstash Redis"
-liveUrl: "https://calibrate-ai.vercel.app"
+links:
+  - { label: Live, href: "https://calibrate-ai.vercel.app/" }
 sourceUrl: "https://github.com/nethangabrielb/calibrate-ai"
-problem: "Most LLM resume tools return uncalibrated praise in free-form markdown that breaks UI layouts and inflates match scores. Calibrate AI treats LLM inference as an untrusted external boundary that must pass strict structural and scoring rules before reaching the database."
+problem: "Free-form feedback is hard to compare across revisions. Calibrate AI uses a common scoring rubric and validates the shape of each response before saving it. The model can still give different judgments on identical inputs."
 primaryImage:
   src: "/calibrate-ai-1.webp"
   srcSet: "/calibrate-ai-1-480.webp 480w, /calibrate-ai-1-768.webp 768w, /calibrate-ai-1.webp 960w"
@@ -44,7 +44,7 @@ diagram:
     - id: "limiter"
       label: "Upstash Redis Rate Limiter"
       lines: ["Upstash Redis", "Rate Limiter"]
-      detail: "Sliding-window limits guard every inference endpoint against accidental retries and burst token spend."
+      detail: "The evaluation route checks a sliding window per user before calling Mistral, limiting the cost of repeated requests."
       col: 1
       row: 0
     - id: "mistral"
@@ -62,7 +62,7 @@ diagram:
     - id: "db"
       label: "PostgreSQL + Prisma"
       lines: ["PostgreSQL", "+ Prisma"]
-      detail: "Stores application stages and content-hashed resume versions to detect duplicates and preserve historical scores."
+      detail: "Links each analysis to the job and the saved resume used for that evaluation. The history view reads those records together."
       col: 0
       row: 1
   edges:
@@ -83,6 +83,16 @@ diagram:
       label: "CRUD"
 ---
 
-- **Anti-inflation rubric + Zod gate:** Constraining the model to structured JSON with calibrated scoring tiers turned vague feedback into comparable, queryable records.
-- **Content-hashed resume versioning:** Hashing uploaded resumes prevents duplicate storage and ties every job evaluation to the exact resume revision submitted.
-- **Accepted tradeoff:** Strict Zod schema rejection means malformed LLM payloads fail immediately and require a retry rather than falling back to unvalidated free-form text, prioritizing stored data integrity over partial output.
+### Keep the evidence beside the score
+
+A user can upload a PDF, evaluate it against a role, then compare two revisions side by side. The history view pairs each score with the resume name, skill gaps, and recommendations from that evaluation. A score change is easier to interpret when you can read the feedback that changed with it.
+
+The application checks for similar filenames within the user’s account. The important link is the saved record, not the filename: Prisma connects the analysis to the specific resume and job. The API checks ownership of both before sending content to the model.
+
+### Separate the rubric from validation
+
+The prompt describes four scoring bands and asks for evidence of relevant skills. The Vercel AI SDK and Zod enforce a response structure the interface can display. A numeric score can pass that check and still be a poor assessment. Keeping the recommendation next to the score gives the reader something concrete to challenge.
+
+### Decide what to save on failure
+
+Upstash Redis limits evaluation requests per user. If generation or storage fails, the <a href="https://github.com/nethangabrielb/calibrate-ai/blob/main/src/app/api/analysis/%5BapplicationId%5D/route.ts" target="_blank" rel="noopener noreferrer">analysis route</a> attempts to clean up the uploaded resume rather than saving partial feedback. A retry costs another evaluation, but an incomplete response won’t appear as a finished revision.
