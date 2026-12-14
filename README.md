@@ -1,64 +1,33 @@
-# Nethan Bagasbas - Personal Portfolio
+# Nethan Bagasbas
 
-Website: [nethangabrielb.dev](https://nethangabrielb.dev)
+Source for [nethangabrielb.dev](https://nethangabrielb.dev/), a static portfolio of engineering projects and notes.
 
-Interactive engineering portfolio for **Nethan Gabriel B. Bagasbas** (**Junior Web Developer @ Inventra Inc.**), built with React 19, TypeScript, Vite 8, Motion, and a dual-theme tactile Bento CSS design system.
+## Development
 
-## Tech Stack
+Use pnpm and a Node.js version supported by Astro 7. Install the locked dependencies with `pnpm install --frozen-lockfile`, then run `pnpm dev`.
 
-- **Framework:** React 19 + TypeScript 5.7 (strict mode)
-- **Bundler:** Vite 8 (Rolldown) + `vite-prerender-plugin`
-- **Styling:** Custom Vanilla CSS Design System (`Dark Atelier` & `Warm Daylight` themes)
-- **Typography:** Geist Variable (geometric UI & body), Fraunces (editorial display & emphasis), IBM Plex Mono (telemetry, badges, chips, shortcuts)
-- **Motion & Icons:** Motion v12 (`motion/react`) + Lucide React
-- **Routing:** React Router v7
-- **Forms & Validation:** React Hook Form + Zod + Sonner
+Run checks in this order:
 
-## Key Features
-
-- **Floating Precision Dock & Live PHT Clock:** Spring-animated section pill navigation (`0`-`4` shortcuts), live `Asia/Manila` clock, and persistent Dark/Light theme switcher (`T` shortcut).
-- **`⌘K` Command Palette:** Keyboard-driven command palette (`⌘K` / `Ctrl+K`) to copy email, open Resume PDF, switch themes, jump across sections, or launch live project deployments.
-- **Interactive Dual-Mode Project Workbench:** Each flagship project (**DevLog**, **Calibrate AI**, **Chirper**) switches seamlessly between named **UI Preview** screenshots (with fullscreen keyboard-navigable Lightbox) and a 3-tier **System Architecture Blueprint**.
-- **Interactive Stack & Systems Matrix:** Filterable capability matrix across Frontend, Backend & Data, DevOps & Infrastructure, and AI & Workflow with production verification tags.
-
-## Getting Started
-
-1. Install dependencies:
-```bash
-pnpm install
+```sh
+ASTRO_TELEMETRY_DISABLED=1 pnpm astro check
+pnpm lint
+ASTRO_TELEMETRY_DISABLED=1 pnpm build
 ```
 
-2. Configure environment variables:
-```bash
-cp .env.example .env.local
-```
+`pnpm preview` serves the generated `dist/` directory. Publish that directory as static files. Use `pnpm build` rather than invoking Astro directly: the postbuild script reads emitted page canonicals and updates `robots.txt` and `sitemap.xml` in both `dist/` and `public/`. No server process is required in production.
 
-3. Start the dev server:
-```bash
-pnpm dev
-```
+## Structure
 
-## Project Structure
+- Astro renders the routes in `src/pages/` and the shared `src/layouts/BaseLayout.astro`. Astro’s client router handles page transitions. Tailwind CSS v4 runs through its Vite plugin. `src/styles/global.css` defines the monochrome palette and typography using self-hosted Geist and IBM Plex Mono.
+- React 19 hydrates the homepage work selector on load and the architecture diagrams when visible. Notes, project indexes, and case study prose are static HTML.
+- `src/data/site.ts` holds profile, experience, education, stack, and contact details. `src/content.config.ts` validates MDX frontmatter for both collections.
 
-```text
-src/
-├── components/
-│   ├── layout/      # RootLayout, FloatingDock
-│   ├── sections/    # Overview (Hero Bento), Projects, Experience, Skills, Contact
-│   └── ui/          # CommandPalette, ProjectCarousel (UI Preview + Blueprint stage)
-├── data/
-│   └── portfolio.ts # Centralized typed copy, blueprints, experience, education, stack
-├── hooks/
-│   └── useContactForm.ts
-├── pages/
-│   ├── Home.tsx     # Scroll-spy, theme manager, shortcuts (0-4, T, Cmd+K)
-│   └── NotFoundPage.tsx
-├── styles/
-│   ├── globals.css
-│   ├── base.css     # Dual-theme tokens, ambient dot canvas, tactile primitives
-│   ├── layout.css   # Floating dock, section headers, Command Palette modal
-│   ├── views.css    # Hero Bento, dual-mode project stage, lightbox, timeline, contact
-│   └── responsive.css
-└── types/
-    └── index.ts
-```
+## Authoring
+
+**Projects:** Add `src/content/work/<slug>.mdx` for `/work/<slug>/`. Copy an existing entry for the diagram nodes and edges. Set `subtitle` for compact lists, `summary` for the introduction and metadata, `archNote` for preview technologies, and `links` for public resources. Source is appended from `sourceUrl`. Choose exactly one `primaryImage` or `benchmark`. A positive `featuredOrder` places the project on the homepage; omit it to keep just the archive and case study. Source-only projects belong in `src/data/projects.ts`.
+
+**Notes:** Add `src/content/notes/<slug>.mdx` with `title` and `description`. Set `published` to a quoted ISO date (`YYYY-MM-DD`) when the publication date is known. Dated notes sort newest first. The notes index and navigation appear only when there is published content.
+
+Set `draft: true` in either collection to exclude an entry from routes, listings, and the sitemap. Check contextual links in other articles when moving an entry back to draft.
+
+**Media:** Put optimized WebP screenshots and width variants in `public/`. Supply root-relative `src`, `srcSet`, intrinsic dimensions, descriptive `alt`, and a caption. Use the largest image for `src` so visitors can open it at full resolution. Keep the resume, verification file, icons, and social preview paths stable. After changing the tab icon in `public/nethan-icon.svg`, run `node scripts/generate-favicon.js` to regenerate the PNG and Apple touch variants. See `DESIGN.md` for layout and typography conventions.
