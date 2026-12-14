@@ -3,7 +3,9 @@ import sharp from "sharp";
 
 const svg = readFileSync("public/nethan-icon.svg");
 
-await sharp(svg).resize(192, 192).png().toFile("public/favicon-192.png");
-await sharp(svg).resize(32, 32).png().toFile("public/favicon-32.png");
+for (const size of [32, 48, 180, 192]) {
+  const name = size === 180 ? "apple-touch-icon" : `favicon-${size}`;
+  await sharp(svg, { density: 432 }).resize(size, size).png().toFile(`public/${name}.png`);
+}
 
 console.log("Favicons generated.");
