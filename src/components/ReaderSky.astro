@@ -18,26 +18,35 @@ const points = positions(page);
       Sound
     </button>
   </div>
-  <button type="button" data-sky aria-label="Add a star to the shared constellation" aria-describedby="sky-status" aria-disabled="true">
+  <button type="button" data-sky aria-describedby="sky-status sky-help" aria-disabled="true">
     <svg viewBox="0 0 240 120" aria-hidden="true">
-      <g class="threads"></g>
-      {points.map(({ x, y }) => (
-        <g transform={`translate(${x} ${y})`} data-point>
-          <circle class="speck" r="1" />
-          <g class="star">
-            <circle class="halo" r="8" opacity=".1" />
-            <path d="M0 -6 Q.75 -.9 5 0 Q.75 .9 0 6 Q-.75 .9 -5 0 Q-.75 -.9 0 -6Z" />
+      <g data-field>
+        {points.map(({ x, y }, i) => (
+          <circle data-dust cx={x} cy={y} r={i % 5 ? .8 : 1.35} fill="currentColor" opacity={i % 5 ? .16 : .32} />
+        ))}
+      </g>
+      <g data-cosmos></g>
+      <g data-mine>
+        {Array.from({ length: starLimit - 1 }, () => <line class="thread" pathLength="1" visibility="hidden" />)}
+        {Array.from({ length: starLimit }, () => (
+          <g data-point visibility="hidden">
+            <g class="star">
+              <circle class="halo" r="9" opacity=".12" />
+              <path d="M0 -7 Q.75 -.9 5.5 0 Q.75 .9 0 7 Q-.75 .9 -5.5 0 Q-.75 -.9 0 -7Z" />
+            </g>
           </g>
-        </g>
-      ))}
+        ))}
+      </g>
+      <circle data-cursor visibility="hidden" r="5" fill="none" stroke="currentColor" stroke-width="1" />
     </svg>
     <span class="flex items-center justify-between gap-3 text-[0.84375rem]">
-      <span data-action class="inline-link">Add a star</span>
+      <span data-action class="inline-link">Leave a constellation</span>
       <span class="flex gap-1.5" aria-hidden="true">
         {Array.from({length: starLimit}, () => <span class="mark"></span>)}
       </span>
     </span>
   </button>
+  <span id="sky-help" class="sr-only">While drawing, use the arrow keys to aim, then Enter or Space to place a star. Skip aiming for a random position.</span>
   <p class="mt-1 text-[0.8125rem] text-ink-muted" id="sky-status" role="status"></p>
 </reader-sky>
 <script src="../scripts/reader-sky.ts"></script>
@@ -47,21 +56,20 @@ const points = positions(page);
   button[aria-disabled=false] { cursor: pointer; }
   button[aria-disabled=false]:hover .inline-link { color: var(--ink); text-decoration-color: currentColor; }
   button[aria-disabled=true] .inline-link { text-decoration: none; }
-  [data-sky] svg { width: 100%; margin-block: .375rem .625rem; overflow: visible; }
-  .threads { fill: none; stroke: var(--ink-muted); stroke-width: .8; stroke-opacity: .46; }
-  .speck { fill: var(--border-strong); }
-  .star { display: none; fill: currentColor; transform-origin: 0 0; }
-  [data-tone] .star { display: block; }
-  [data-tone] .speck { display: none; }
-  [data-tone="0"] .star { transform: scale(.65); color: var(--ink-secondary); }
-  [data-tone="0"] .halo { display: none; }
+  [data-sky] svg { width: 100%; margin-block: .375rem .625rem; overflow: hidden; }
+  [data-state=placing] svg { cursor: crosshair; }
+  [data-cosmos] { pointer-events: none; }
+  [data-state=placing] [data-cosmos] { opacity: .45; }
+  .thread { stroke: var(--ink-secondary); stroke-width: .9; stroke-opacity: .64; }
+  .star { fill: currentColor; }
   .mark { height: 6px; width: 6px; border-radius: 50%; background: var(--border-strong); }
-  .mark.used { background: var(--ink-secondary); }
   @media (prefers-reduced-motion: no-preference) {
-    .star, .mark { transition: color 240ms ease-out, background 240ms ease-out; }
-    .threads :global(line) { animation: join 420ms ease-out; }
+    .mark { transition: background 240ms ease-out; }
+    [data-cosmos] { transition: opacity 500ms ease-out; }
+    .thread.arrived { animation: join 420ms ease-out; }
     .arrived .star { animation: bloom 520ms ease-out; }
     .arrived .halo { animation: ripple 650ms ease-out; }
+    .complete .halo { animation: ripple 800ms ease-out; }
   }
   @keyframes join { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
   @keyframes bloom { 0% { transform: scale(.25); } 45% { transform: scale(1.45) rotate(18deg); } 100% { transform: scale(1); } }

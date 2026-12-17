@@ -21,6 +21,21 @@ export function starScore(turn: number, x: number) {
   return voices;
 }
 
+type Voice = ReturnType<typeof starScore>[number];
+
+export function journeyScore(stars: { x: number }[], notes: number[], arrivals: number[]) {
+  const voices: Voice[] = arrivals.map((time, i) => ({
+    hz: [146.83, 220, 293.66, 329.63][i % 4], pan: i % 2 ? .32 : -.32,
+    delay: time / 1000, attack: .18, duration: 1.3, volume: .016, glide: .89,
+  }));
+  stars.forEach((star, i) => {
+    for (const tone of starScore(i, star.x)) {
+      voices.push({ ...tone, volume: tone.volume * .78, delay: notes[i] / 1000 + tone.delay });
+    }
+  });
+  return voices;
+}
+
 export function starSound(toggle: HTMLButtonElement, signal: AbortSignal) {
   const preference = "constellation-sound";
   let enabled = true;
@@ -50,7 +65,7 @@ export function starSound(toggle: HTMLButtonElement, signal: AbortSignal) {
   signal.addEventListener("abort", silence, { once: true });
   window.addEventListener("pagehide", silence, { signal });
 
-  return (turn: number, x: number) => {
+  function play(voices: Voice[]) {
     if (!enabled || toggle.hidden) return;
     try {
       // Create and resume only inside a real placement gesture, never on load.
@@ -62,7 +77,7 @@ export function starSound(toggle: HTMLButtonElement, signal: AbortSignal) {
       const audio = context;
       if (audio.state !== "running") void audio.resume().catch(() => {});
       const now = audio.currentTime;
-      for (const voice of starScore(turn, x)) {
+      for (const voice of voices) {
         const start = now + voice.delay;
         const end = start + voice.duration;
         const tone = audio.createOscillator();
@@ -79,11 +94,14 @@ export function starSound(toggle: HTMLButtonElement, signal: AbortSignal) {
         tone.stop(end);
       }
       window.clearTimeout(cleanup);
-      cleanup = window.setTimeout(silence, 4100);
+      const tail = Math.max(...voices.map(voice => voice.delay + voice.duration));
+      cleanup = window.setTimeout(silence, (tail + .5) * 1000);
     } catch {
       // Audio is decorative. Unavailable playback must not block a contribution.
       silence();
       toggle.hidden = true;
     }
-  };
+  }
+
+  return { play, silence };
 }

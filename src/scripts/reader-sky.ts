@@ -1,33 +1,7 @@
-import { light, positions, sites, starLimit, tones } from "@/data/constellation";
-import { starSound } from "@/scripts/star-sound";
-
-type View = { sky: number[]; used: number };
-type Point = { x: number; y: number };
-const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
-
-// Join each visible star to its closest neighbour on the left. The four ink
-// stars give even a new article a small, distinctive starting constellation.
-function connect(group: SVGGElement, points: Point[], visible: number[]) {
-  const lines = new Map(Array.from(group.children, line => [line.id, line]));
-  const ordered = visible.sort((a, b) => points[a].x - points[b].x);
-  for (const [i, index] of ordered.entries()) {
-    if (!i) continue;
-    const end = points[index];
-    const nearest = ordered.slice(0, i).reduce((a, b) => distance(points[a], end) < distance(points[b], end) ? a : b);
-    const id = `thread-${nearest}-${index}`;
-    if (lines.delete(id)) continue;
-    const start = points[nearest];
-    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    line.id = id;
-    line.setAttribute("pathLength", "1");
-    line.setAttribute("x1", String(start.x));
-    line.setAttribute("y1", String(start.y));
-    line.setAttribute("x2", String(end.x));
-    line.setAttribute("y2", String(end.y));
-    group.append(line);
-  }
-  for (const line of lines.values()) line.remove();
-}
+import { place, type Point, starLimit, tones } from "@/data/constellation";
+import type { View } from "@/data/journey";
+import { renderCosmos } from "@/scripts/sky-journey";
+import { starScore, starSound } from "@/scripts/star-sound";
 
 class ReaderSky extends HTMLElement {
   private lifecycle?: AbortController;
@@ -36,47 +10,54 @@ class ReaderSky extends HTMLElement {
     this.lifecycle = new AbortController();
     const { signal } = this.lifecycle;
     const page = this.dataset.page!;
-    const points = positions(page);
-    const play = starSound(this.querySelector<HTMLButtonElement>("[data-sound]")!, signal);
+    const sound = starSound(this.querySelector<HTMLButtonElement>("[data-sound]")!, signal);
     const button = this.querySelector<HTMLButtonElement>("[data-sky]")!;
     const svg = button.querySelector("svg")!;
-    const threads = svg.querySelector<SVGGElement>(".threads")!;
-    const stars = svg.querySelectorAll<SVGGElement>("[data-point]");
-    const marks = this.querySelectorAll(".mark");
+    const mine = svg.querySelector<SVGGElement>("[data-mine]")!;
+    const stars = mine.querySelectorAll<SVGGElement>("[data-point]");
+    const lines = mine.querySelectorAll("line");
+    const cursor = svg.querySelector<SVGCircleElement>("[data-cursor]")!;
+    const marks = this.querySelectorAll<HTMLElement>(".mark");
     const action = this.querySelector("[data-action]")!;
     const status = this.querySelector("[role=status]")!;
     let saved: View | undefined;
-    let pending: number[] = [];
+    let pending: Point[] = [];
     let writing = false;
     let failed = false;
-    let sky: number[] = Array(sites).fill(0);
+    let journey: (() => void) | undefined;
+    let aim: Point | undefined;
+    const drawing = () => [...(saved?.mine ?? []), ...pending];
 
     function draw(animate = false) {
-      const used = saved?.used ?? 0;
-      sky = pending.reduce((prev, slot, i) => light(prev, slot, used + i), saved?.sky ?? Array(sites).fill(0));
-      const visible: number[] = [];
-      stars.forEach((star, index) => {
-        const tone = sky[index];
-        if (!tone && ![9, 19, 12, 22].includes(index)) {
-          delete star.dataset.tone;
-          return;
-        }
-        visible.push(index);
-        if (star.dataset.tone === String(tone)) return;
-        star.dataset.tone = String(tone);
-        star.style.color = tones[tone - 1] ?? "";
-        if (animate) star.classList.add("arrived");
+      const path = drawing();
+      const left = starLimit - path.length;
+      const done = saved?.mine.length === starLimit;
+      stars.forEach((star, i) => {
+        const point = path[i];
+        const visible = point ? "visible" : "hidden";
+        marks[i].style.backgroundColor = point ? tones[i] : "";
+        star.setAttribute("visibility", visible);
+        if (i) lines[i - 1].setAttribute("visibility", visible);
+        if (!point) return;
+        star.style.color = tones[i];
+        star.setAttribute("transform", `translate(${point.x} ${point.y})`);
+        if (animate && i === path.length - 1) star.classList.add("arrived");
+        if (!i) return;
+        const line = lines[i - 1];
+        line.setAttribute("x1", String(path[i - 1].x));
+        line.setAttribute("y1", String(path[i - 1].y));
+        line.setAttribute("x2", String(point.x));
+        line.setAttribute("y2", String(point.y));
+        if (animate && i === path.length - 1) line.classList.add("arrived");
       });
-      connect(threads, points, visible);
-      const total = used + pending.length;
-      const left = starLimit - total;
-      marks.forEach((mark, index) => mark.classList.toggle("used", index < total));
-      button.setAttribute("aria-disabled", String(!failed && (!saved || !left)));
-      action.textContent = failed ? "Try again" : left ? "Add a star" : writing ? "Saving…" : "Thank you";
-      button.setAttribute("aria-label", failed ? "Retry constellation" : left ? "Add a star to the shared constellation" : "All five stars placed");
-      status.textContent = failed ? "Couldn’t sync the constellation." : !saved ? "Loading the sky…" :
-        !left ? writing ? "Saving your stars…" : "Your stars are part of this sky." :
-        `You have ${left} ${left === 1 ? "star" : "stars"} to give.`;
+      button.dataset.state = done ? "settled" : "placing";
+      button.setAttribute("aria-disabled", String(!failed && (!saved || (!left && !done))));
+      if (done) return;
+      action.textContent = failed ? "Try again" :
+        !left ? "Saving…" : path.length ? "Add a star" : "Leave a constellation";
+      status.textContent = failed ? "Couldn’t save your sky. Retry to sync." :
+        !left ? "Saving your constellation…" : !path.length ? "Mark the cosmos with five stars." :
+        `${left} ${left === 1 ? "star" : "stars"} left to place.`;
     }
 
     const sync = async () => {
@@ -88,20 +69,28 @@ class ReaderSky extends HTMLElement {
         const key = `sky:${page}`;
         const reader = localStorage.getItem(key) || crypto.randomUUID();
         localStorage.setItem(key, reader);
-        const response = await fetch(`/api/constellation?page=${encodeURIComponent(page)}`, {
+        const response = await fetch(`/api/constellation?v=3&page=${encodeURIComponent(page)}`, {
           method: batch.length ? "POST" : "GET",
           headers: { "X-Reader": reader, "Content-Type": "application/json" },
-          body: batch.length ? JSON.stringify({ start: saved!.used, slots: batch }) : undefined,
+          body: batch.length ? JSON.stringify({ start: saved!.mine.length, points: batch }) : undefined,
           signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
           credentials: "omit",
         });
-        // Static previews and the standalone editor don't run Netlify Functions.
         if (!saved && (response.status === 404 || !response.headers.get("content-type")?.includes("application/json"))) return;
         if (!response.ok) throw new Error();
         const result: View = await response.json();
         if (signal.aborted) return;
+        if (!result.frames?.length) throw new Error("Missing sky frames");
+        svg.querySelectorAll<SVGCircleElement>("[data-dust]").forEach((dot, i) => {
+          dot.style.color = tones[result.dust[i] - 1] ?? "";
+        });
+        if (batch.length && result.mine.length === starLimit) mine.classList.add("complete");
+        // A retry may acknowledge an earlier write or a second tab's path.
+        // Recheck any taps made during the request against that saved prefix.
+        const unconfirmed = drawing().slice(result.mine.length);
         saved = result;
-        pending = pending.slice(batch.length, batch.length + starLimit - saved.used);
+        pending = [];
+        for (const point of unconfirmed) pending.push(place(point, drawing()));
       } catch {
         if (signal.aborted) return;
         failed = true;
@@ -110,25 +99,54 @@ class ReaderSky extends HTMLElement {
       writing = false;
       if (!failed && pending.length) void sync();
       draw();
+      if (saved && !failed) journey = renderCosmos(button, status, saved, sound, signal, batch.length > 0);
     };
 
-    svg.addEventListener("animationend", event => {
-      if (event.target instanceof Element) event.target.closest("[data-point]")?.classList.remove("arrived");
+    function aimAt(point?: Point) {
+      aim = point;
+      cursor.setAttribute("visibility", point ? "visible" : "hidden");
+      if (point) cursor.setAttribute("transform", `translate(${point.x} ${point.y})`);
+    }
+    button.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown ArrowLeft ArrowRight Enter Space");
+    button.addEventListener("keydown", event => {
+      if (!saved || failed || drawing().length === starLimit) return;
+      const steps: Record<string, number[]> = { ArrowUp: [0, -8], ArrowDown: [0, 8], ArrowLeft: [-8, 0], ArrowRight: [8, 0] };
+      if (event.key === "Escape") aimAt();
+      const step = steps[event.key];
+      if (!step) return;
+      event.preventDefault();
+      aimAt(place({ x: (aim?.x ?? 120) + step[0], y: (aim?.y ?? 60) + step[1] }, []));
     }, { signal });
+    button.addEventListener("blur", () => aimAt(), { signal });
     button.addEventListener("click", event => {
       if (failed) { void sync(); return; }
-      if (!saved || saved.used + pending.length >= starLimit) return;
+      if (!saved) return;
+      if (saved.mine.length === starLimit) return journey?.();
+      const path = drawing();
+      if (path.length >= starLimit) return;
       const matrix = svg.getScreenCTM();
-      const point = event.detail && matrix ? new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()) : null;
-      const target = point && point.y >= 0 && point.y <= 120 ? point : { x: Math.random() * 240, y: Math.random() * 120 };
-      const open = sky.includes(0);
-      const choices = points.map((_, i) => i).filter(i => !open || !sky[i]);
-      const slot = choices.reduce((a, b) => distance(points[a], target) < distance(points[b], target) ? a : b);
-      play(saved.used + pending.length, points[slot].x);
-      pending.push(slot);
+      const point = event.detail && matrix ? new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()) : aim;
+      const target = point && point.y >= 0 && point.y <= 120 ? point : { x: 16 + Math.random() * 208, y: 12 + Math.random() * 96 };
+      const star = place(target, path);
+      aimAt();
+      sound.play(starScore(path.length, star.x));
+      pending.push(star);
       void sync();
       draw(true);
     }, { signal });
+    // Local rehearsal never calls the Blobs endpoint or changes a reader ID.
+    if (import.meta.env.DEV && new URLSearchParams(location.search).get("cosmos") === "demo") {
+      void import("@/scripts/sky-demo").then(({ demoSky }) => {
+        if (signal.aborted) return;
+        saved = demoSky();
+        const heading = this.querySelector("h2")!;
+        heading.textContent = "Cosmos preview";
+        this.hidden = false;
+        draw();
+        journey = renderCosmos(button, status, saved, sound, signal, false);
+      });
+      return;
+    }
     void sync();
   }
 
