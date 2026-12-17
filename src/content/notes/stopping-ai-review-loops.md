@@ -3,10 +3,10 @@ title: "Stopping Autonomous Code Review Loops with Delta-Only Fix Verification"
 description: "Why autonomous LLM code reviews spiral on follow-ups, and the 6 mechanical constraints I wired into my ticket runner to verify repair commits without looping."
 published: "2026-12-17"
 studioId: "1765e8b3-5a4c-4708-9fdd-8f592e3b0210"
-studioVersion: "873d5fd0-1266-47ed-9e8f-7548a54fe693"
+studioVersion: "03abd893-8c97-4a10-86c4-3e7716f45dcf"
 ---
 
-# Why Pass 2 Shouldn't Be a Code Reviewer
+## Why Pass 2 Shouldn't Be a Code Reviewer
 
 A while back, I let an autonomous coding swarm loose on a backend hardening task. DeepSeek agents writing the code, GPT-6.2 Sol on xhigh thinking reviewing it.
 
