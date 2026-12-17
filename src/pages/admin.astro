@@ -1,7 +1,15 @@
 ---
 import "@fontsource-variable/geist";
 import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "@/styles/global.css";
+
+import Arrow from "@/components/Arrow";
+
+const primary = "inline-flex items-center justify-center rounded-[4px] bg-ink px-3 py-1.5 text-[0.84375rem] font-medium text-bg transition-[opacity,transform] duration-150 ease-out hover:opacity-85 active:scale-[0.96] motion-reduce:active:scale-100";
+const filters = [
+  ["", "All posts"], ["Draft", "Drafts"], ["Published", "Published"], ["Scheduled", "Scheduled"],
+];
 ---
 <!doctype html>
 <html lang="en">
@@ -12,73 +20,128 @@ import "@/styles/global.css";
     <title>Writing studio | Nethan Bagasbas</title>
   </head>
   <body class="mx-auto max-w-[1080px] px-6 pb-16 sm:px-10">
-    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-border py-4">
-      <a class="font-mono text-[0.84375rem] text-ink-secondary" href="/">nethangabrielb.dev</a>
-      <button hidden id="logout">Sign out</button>
+    <header>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border py-5">
+        <a class="font-mono text-xs text-ink-secondary transition-colors duration-150 hover:text-ink sm:text-[0.84375rem]" href="/">nethangabrielb.dev</a>
+        <nav aria-label="Studio" class="flex items-baseline gap-3 text-sm leading-6 sm:gap-6">
+          <a class="quiet-link" href="/notes/">Notes</a>
+          <a class="quiet-link" href="/blog/">Blog</a>
+          <button hidden id="logout" class="quiet-link">Sign out</button>
+        </nav>
+      </div>
     </header>
     <main class="pt-10 sm:pt-14">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <h1 id="heading" tabindex="-1" class="text-2xl font-medium tracking-tight sm:text-[1.625rem]">Writing studio</h1>
-        <button hidden id="new" class="primary">New post</button>
+        <h1 id="heading" tabindex="-1" class="text-2xl leading-tight font-medium tracking-tight outline-none sm:text-[1.625rem]">Writing studio</h1>
+        <button hidden id="new" class={primary}>New post</button>
       </div>
-      <p role="status" id="status" class="my-4 min-h-6 text-sm text-ink-secondary">Checking access…</p>
-      <a id="login" hidden class="inline-link" href="/admin/api/login">Sign in with GitHub</a>
-      <section id="library" hidden>
-        <div class="flex flex-wrap items-end justify-between gap-4 pb-5">
-          <label>Show<select id="filter"><option>All posts</option><option>Draft</option><option>Published</option><option>Scheduled</option></select></label>
-          <button id="backup">Export writing</button>
+      <p role="status" id="status" class="mt-3 max-w-[64ch] text-sm text-ink-secondary empty:mt-0">Checking access…</p>
+      <a id="login" hidden class:list={[primary, "mt-5"]} href="/admin/api/login">Sign in with GitHub</a>
+
+      <section id="library" hidden aria-label="Posts" class="mt-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 pb-4 text-[0.84375rem]">
+          <fieldset id="filter" class="flex min-w-0 flex-wrap gap-x-4 gap-y-1 sm:gap-x-6">
+            <legend class="sr-only">Filter by publication status</legend>
+            {filters.map(([value, label]) => (
+              <label class="relative cursor-pointer">
+                <input class="peer sr-only" type="radio" name="status" value={value} checked={!value} />
+                <span class="block py-1 text-ink-secondary hover:text-ink peer-checked:font-medium peer-checked:text-ink peer-checked:underline peer-checked:underline-offset-4 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">{label}</span>
+              </label>
+            ))}
+          </fieldset>
+          <button id="backup" class="inline-link">Export writing</button>
         </div>
-        <ul id="posts"></ul>
-      </section>
-      <form hidden id="editor">
-        <fieldset class="grid min-w-0 gap-7">
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="back">All posts</button>
-            <button type="button" id="preview">Preview</button>
-            <button type="button" id="save">Save draft</button>
-            <button class="primary" id="publish">Publish</button>
-          </div>
-          <div class="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-10">
-            <div class="grid min-w-0 gap-5">
-              <label>Title<input name="title" required maxlength="180" class="text-xl font-medium" /></label>
-              <label>Description<textarea name="description" required rows="2" maxlength="400"></textarea></label>
-              <label>Article (Markdown)<textarea id="body" name="body" required rows="17" class="text-base leading-relaxed"></textarea></label>
-              <label>Insert an image or drop one into the article<input type="file" id="upload" accept="image/png,image/jpeg,image/webp" /></label>
-              <details><summary>Image library</summary><div id="gallery" class="mt-3 flex flex-wrap gap-2"></div></details>
+        <ul id="posts" class="divide-y divide-border border-t border-border"></ul>
+        <p id="empty" hidden class="py-8 text-ink-secondary">No posts in this view.</p>
+        <template id="post-row">
+          <li class="group relative grid items-baseline gap-2 py-6 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
+            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[0.84375rem] text-ink-secondary sm:flex-col">
+              <span data-state></span>
+              <time class="mono-data text-ink-muted"></time>
             </div>
-            <div class="grid min-w-0 gap-5">
+            <div class="min-w-0 [overflow-wrap:anywhere]">
+              <div class="flex items-baseline justify-between gap-5">
+                <h2 class="min-w-0"><button type="button" class="primary-link text-left after:absolute after:inset-0 group-hover:decoration-ink"></button></h2>
+                <span aria-hidden="true" class="shrink-0 text-[0.84375rem] text-ink-secondary group-hover:text-ink">Edit <Arrow /></span>
+              </div>
+              <p data-description class="mt-1 line-clamp-2 max-w-[64ch] text-[0.9375rem] text-ink-secondary"></p>
+              <p data-section class="mt-2 text-[0.84375rem] text-ink-muted"></p>
+            </div>
+          </li>
+        </template>
+      </section>
+
+      <form hidden id="editor" class="mt-6">
+        <fieldset class="min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-b border-border pb-5 text-[0.84375rem]">
+            <button type="button" id="back" class="quiet-link"><Arrow back /> All posts</button>
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <button type="button" id="preview" class="inline-link">Preview</button>
+              <button type="button" id="save" class="inline-link">Save draft</button>
+              <button class={primary} id="publish">Publish</button>
+            </div>
+          </div>
+          <div class="grid min-w-0 items-start gap-10 pt-8 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-10">
+            <div class="grid min-w-0 gap-7">
+              <label>Title<input name="title" required maxlength="180" class="text-xl font-medium tracking-tight sm:text-2xl" /></label>
+              <label>Description<textarea name="description" required rows="2" maxlength="400"></textarea></label>
+              <label>Article <span class="font-normal text-ink-muted">(Markdown)</span><textarea id="body" name="body" required rows="15"></textarea></label>
+              <div class="flex flex-wrap items-baseline gap-x-5 gap-y-3 text-[0.84375rem]">
+                <label class="inline-link cursor-pointer focus-within:outline-2 focus-within:outline-offset-2">Insert image<input class="sr-only" type="file" id="upload" accept="image/png,image/jpeg,image/webp" /></label>
+                <details><summary class="quiet-link cursor-pointer">Image library</summary><div id="gallery" class="mt-3 flex flex-wrap gap-3"></div></details>
+                <p class="basis-full text-ink-muted">You can also drop an image into the article.</p>
+              </div>
+            </div>
+            <div class="grid min-w-0 gap-6 border-t border-border pt-8 lg:border-0 lg:pt-0">
               <label>Section<select name="section"><option value="blog">Blog</option><option value="notes">Engineering notes</option></select></label>
               <label>URL slug<input name="slug" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="my-first-post" /></label>
               <label>Publication date (UTC)<input id="date" name="published" type="date" /></label>
-              <label>Search title (optional)<input name="seoTitle" maxlength="180" /></label>
+              <label>Search title <span class="font-normal text-ink-muted">(optional)</span><input name="seoTitle" maxlength="180" /></label>
               <label>Previous drafts<select id="history"></select></label>
-              <button type="button" id="export">Download Markdown</button>
-              <button type="button" id="unpublish">Unpublish</button>
-              <button type="button" id="delete">Delete draft</button>
+              <div class="flex flex-wrap items-start gap-x-5 gap-y-3 border-t border-border pt-5 text-[0.84375rem] lg:flex-col">
+                <button type="button" id="export" class="inline-link">Download Markdown</button>
+                <button type="button" id="unpublish" class="inline-link">Unpublish</button>
+                <button type="button" id="delete" class="inline-link">Delete draft</button>
+              </div>
             </div>
           </div>
         </fieldset>
       </form>
       <dialog class="m-auto h-[90dvh] w-[min(94vw,800px)] rounded-[6px] p-5 backdrop:bg-black/30">
-        <form method="dialog" class="mb-3 flex justify-end"><button>Close preview</button></form>
+        <form method="dialog" class="mb-3 flex justify-end"><button class="quiet-link text-sm">Close preview</button></form>
         <iframe class="h-[calc(100%-4rem)] w-full" sandbox="allow-same-origin" title="Private article preview"></iframe>
       </dialog>
     </main>
     <script src="../scripts/studio.ts"></script>
   </body>
 </html>
-<style is:global>
-  body:has(#editor) :is(label,button,summary) { font-size: .875rem; font-weight: 500; }
-  body:has(#editor) :is(input,textarea,select,button) {
-    min-width: 0; max-width: 100%; border: 1px solid var(--border-strong); border-radius: 4px;
-    background: var(--bg); padding: .5rem .75rem; min-height: 44px;
+<style>
+  button, select { cursor: pointer; }
+  button:disabled { cursor: wait; opacity: .6; }
+  #editor label:not(.inline-link) { min-width: 0; font-size: .875rem; font-weight: 500; }
+  #editor :is(input:not([type=file]), textarea, select) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding-block: .5rem;
+    border-bottom: 1px solid var(--border-strong);
+    border-radius: 0;
+    background: var(--bg);
   }
-  body:has(#editor) :is(input,textarea,select) { display: block; width: 100%; margin-top: .375rem; font-weight: 400; font-size: 1rem; }
-  body:has(#editor) :is(button,summary,select,input[type=file]) { cursor: pointer; }
-  body:has(#editor) button:hover { background: var(--surface); }
-  body:has(#editor) button.primary { background: var(--ink); color: var(--bg); }
-  body:has(#editor) button.primary:hover { background: var(--ink-secondary); }
-  body:has(#editor) button:disabled { opacity: .6; cursor: wait; }
-  #posts button { border: 0; border-top: 1px solid var(--border); border-radius: 0; text-align: left; padding: 1.25rem 0; width: 100%; overflow-wrap: anywhere; font-size: 1rem; }
-  #posts span { display: block; margin-top: .25rem; font-size: .875rem; color: var(--ink-secondary); font-weight: 400; }
+  #editor :is(input:not([name=title],[type=file]), textarea, select) {
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+  #editor :is(input, textarea, select):focus { border-color: var(--ink); }
+  #editor textarea { resize: vertical; }
+  #editor #body {
+    margin-top: .625rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  @media (min-width: 40rem) {
+    #editor :is(input:not([name=title],[type=file]), textarea, select) { font-size: .96875rem; }
+  }
 </style>

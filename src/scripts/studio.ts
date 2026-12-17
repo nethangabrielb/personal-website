@@ -9,7 +9,8 @@ const form = document.querySelector<HTMLFormElement>("#editor")!;
 const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
 const body = document.querySelector<HTMLTextAreaElement>("#body")!;
 const history = document.querySelector<HTMLSelectElement>("#history")!;
-const filter = document.querySelector<HTMLSelectElement>("#filter")!;
+const filter = element("filter");
+const rowTemplate = document.querySelector<HTMLTemplateElement>("#post-row")!;
 const dialog = document.querySelector("dialog")!;
 const status = (message: string) => { element("status").textContent = message; };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -64,24 +65,34 @@ async function run(message: string, task: () => Promise<void>) {
 
 function renderList() {
   const list = element("posts");
+  const selected = filter.querySelector<HTMLInputElement>(":checked")!.value;
   list.replaceChildren();
   for (const post of library.posts) {
     const live = library.live.find(item => item.id === post.id);
     const state = post.scheduled ? "Scheduled" : live ? "Published" : "Draft";
-    if (filter.selectedIndex && filter.value !== state) continue;
-    const row = document.createElement("li");
-    const button = document.createElement("button");
-    button.textContent = post.title || "Untitled post";
-    const meta = document.createElement("span");
-    const date = post.scheduled?.published || live?.published;
-    meta.textContent = [post.section === "notes" ? "Engineering notes" : "Blog", state, date,
-      live && live.version !== post.version && !post.scheduled && "Unpublished changes"].filter(Boolean).join(" · ");
-    button.append(meta);
+    if (selected && selected !== state) continue;
+
+    const row = rowTemplate.content.cloneNode(true) as DocumentFragment;
+    const button = row.querySelector("button")!;
+    const title = post.title || "Untitled post";
+    button.textContent = title;
+    button.setAttribute("aria-label", `Edit ${title}`);
     button.onclick = () => edit(post);
-    row.append(button);
+    row.querySelector("[data-state]")!.textContent = state;
+    const time = row.querySelector("time")!;
+    const date = post.scheduled?.published || live?.published;
+    if (date) time.textContent = time.dateTime = date;
+    else time.remove();
+
+    const description = row.querySelector("[data-description]")!;
+    if (post.description) description.textContent = post.description;
+    else description.remove();
+    const section = post.section === "notes" ? "Engineering notes" : "Blog";
+    const changed = live && live.version !== post.version && !post.scheduled;
+    row.querySelector("[data-section]")!.textContent = changed ? `${section} · Unpublished changes` : section;
     list.append(row);
   }
-  if (!list.children.length) list.textContent = "No posts in this view.";
+  element("empty").hidden = list.childElementCount > 0;
 }
 
 async function refresh(message = "") {
@@ -92,9 +103,8 @@ async function refresh(message = "") {
   for (const id of ["library", "new", "logout"]) element(id).hidden = false;
   element("heading").textContent = "Posts";
   element("heading").focus();
-  const hint = library.hosted ? "Publishing commits to GitHub. Check Netlify for deployment status." : "";
-  status(library.scheduleFailed ? "Scheduled post overdue. Check GitHub access and retry." : message || hint);
-  filter.selectedIndex = 0;
+  status(library.scheduleFailed ? "Scheduled post overdue. Check GitHub access and retry." : message);
+  filter.querySelector<HTMLInputElement>("input")!.checked = true;
   renderList();
 }
 
