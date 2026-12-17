@@ -1,4 +1,5 @@
 import { light, positions, sites, starLimit, tones } from "@/data/constellation";
+import { starSound } from "@/scripts/star-sound";
 
 type View = { sky: number[]; used: number };
 type Point = { x: number; y: number };
@@ -36,8 +37,9 @@ class ReaderSky extends HTMLElement {
     const { signal } = this.lifecycle;
     const page = this.dataset.page!;
     const points = positions(page);
-    const button = this.querySelector("button")!;
-    const svg = this.querySelector("svg")!;
+    const play = starSound(this.querySelector<HTMLButtonElement>("[data-sound]")!, signal);
+    const button = this.querySelector<HTMLButtonElement>("[data-sky]")!;
+    const svg = button.querySelector("svg")!;
     const threads = svg.querySelector<SVGGElement>(".threads")!;
     const stars = svg.querySelectorAll<SVGGElement>("[data-point]");
     const marks = this.querySelectorAll(".mark");
@@ -121,7 +123,9 @@ class ReaderSky extends HTMLElement {
       const target = point && point.y >= 0 && point.y <= 120 ? point : { x: Math.random() * 240, y: Math.random() * 120 };
       const open = sky.includes(0);
       const choices = points.map((_, i) => i).filter(i => !open || !sky[i]);
-      pending.push(choices.reduce((a, b) => distance(points[a], target) < distance(points[b], target) ? a : b));
+      const slot = choices.reduce((a, b) => distance(points[a], target) < distance(points[b], target) ? a : b);
+      play(saved.used + pending.length, points[slot].x);
+      pending.push(slot);
       void sync();
       draw(true);
     }, { signal });

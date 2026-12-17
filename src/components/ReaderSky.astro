@@ -6,8 +6,19 @@ const { page } = Astro.props;
 const points = positions(page);
 ---
 <reader-sky hidden data-page={page} class="order-last block w-full max-w-[20rem] border-t border-border pt-6 lg:pt-5">
-  <h2 class="text-sm font-medium">Enjoyed this?</h2>
-  <button type="button" aria-label="Add a star to the shared constellation" aria-describedby="sky-status" aria-disabled="true">
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="text-sm font-medium">Enjoyed this?</h2>
+    <button hidden type="button" data-sound aria-label="Star sounds" aria-pressed="true"
+      class="quiet-link inline-flex min-h-8 cursor-pointer items-center gap-1.5 text-[0.8125rem]">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 7.5h3L10 4v12l-5-3.5H2Z" />
+        <path data-on d="M13 7a4.5 4.5 0 0 1 0 6m2.5-8.5a8 8 0 0 1 0 11" />
+        <path data-off d="m13.5 8 4 4m0-4-4 4" />
+      </svg>
+      Sound
+    </button>
+  </div>
+  <button type="button" data-sky aria-label="Add a star to the shared constellation" aria-describedby="sky-status" aria-disabled="true">
     <svg viewBox="0 0 240 120" aria-hidden="true">
       <g class="threads"></g>
       {points.map(({ x, y }) => (
@@ -31,11 +42,12 @@ const points = positions(page);
 </reader-sky>
 <script src="../scripts/reader-sky.ts"></script>
 <style>
-  button { display: block; width: 100%; text-align: left; touch-action: manipulation; }
+  [aria-pressed=true] [data-off], [aria-pressed=false] [data-on] { display: none; }
+  [data-sky] { display: block; width: 100%; text-align: left; touch-action: manipulation; }
   button[aria-disabled=false] { cursor: pointer; }
   button[aria-disabled=false]:hover .inline-link { color: var(--ink); text-decoration-color: currentColor; }
   button[aria-disabled=true] .inline-link { text-decoration: none; }
-  svg { width: 100%; margin-block: .375rem .625rem; overflow: visible; }
+  [data-sky] svg { width: 100%; margin-block: .375rem .625rem; overflow: visible; }
   .threads { fill: none; stroke: var(--ink-muted); stroke-width: .8; stroke-opacity: .46; }
   .speck { fill: var(--border-strong); }
   .star { display: none; fill: currentColor; transform-origin: 0 0; }
