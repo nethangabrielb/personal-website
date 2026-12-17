@@ -1,5 +1,5 @@
 ---
-import { ABOUT, PORTRAIT, SITE } from "@/data/site";
+import { ABOUT, SITE } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
 
@@ -17,30 +17,14 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
         </h1>
       </div>
 
-      <div class="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_220px] md:gap-10 items-start">
-        <div class="flex min-w-0 max-w-[60ch] flex-col gap-3 text-[0.96875rem] leading-[1.65] text-ink-secondary sm:gap-4">
-          {
-            ABOUT.paragraphs.map((paragraph) => (
-              <p class="m-0 text-pretty">{paragraph}</p>
-            ))
-          }
-          <p>Outside work, I tend to build things I want to use myself. I made <a class="inline-link" href="/work/diff-radius/">DiffRadius</a> to see what a Git change could affect. My latest experiment is <a class="inline-link" href="/work/qwen4-ad107-forge/">running a 35B language model on my RTX 4050 laptop</a>.</p>
-          <p>I enjoy working with constraints. They’re usually where things get interesting.</p>
-        </div>
-
-        <div class="max-w-[220px] w-full aspect-[4/5] overflow-hidden rounded-[6px] border border-border-strong bg-surface">
-          <img
-            src={PORTRAIT.src}
-            srcset={PORTRAIT.srcSet}
-            sizes="220px"
-            width={PORTRAIT.width}
-            height={PORTRAIT.height}
-            alt={PORTRAIT.alt}
-            loading="eager"
-            decoding="sync"
-            class="block h-full w-full object-cover object-[50%_18%]"
-          />
-        </div>
+      <div class="flex min-w-0 max-w-[60ch] flex-col gap-3 text-[0.96875rem] leading-[1.65] text-ink-secondary sm:gap-4">
+        {
+          ABOUT.paragraphs.map((paragraph) => (
+            <p class="m-0 text-pretty">{paragraph}</p>
+          ))
+        }
+        <p>Outside of work, I like to tinker. Sometimes I’m building something I wish I had. Other times, I’m just curious to see if I can get an idea to work.</p>
+        <p>I enjoy working with constraints. They’re usually where things get interesting.</p>
       </div>
     </section>
 
