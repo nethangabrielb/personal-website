@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 
 import Arrow from "@/components/Arrow";
+import ArticleContents from "@/components/ArticleContents.astro";
 import NoteList from "@/components/NoteList.astro";
 import { type Article, publishedNotes, type Section, sections } from "@/data/notes";
 import { SITE } from "@/data/site";
@@ -21,7 +22,9 @@ export async function getStaticPaths() {
 interface Props { section: Section; articles: Article[]; entry?: Article }
 const { section, articles, entry } = Astro.props;
 const { label, description } = sections[section];
-const Content = entry ? (await render(entry)).Content : null;
+const rendered = entry ? await render(entry) : null;
+const Content = rendered?.Content;
+const headings = rendered?.headings.filter(({ depth, slug }) => (depth === 2 || depth === 3) && slug) ?? [];
 const title = entry?.data.title ?? label;
 const hasNotes = section === "notes" || articles.length > 0 || (await publishedNotes()).length > 0;
 const related = articles.filter((article) => article.id !== entry?.id).slice(0, 2);
@@ -45,14 +48,21 @@ const minutes = Math.max(1, Math.ceil((entry?.body?.trim().split(/\s+/).length ?
         </div>
       )}
     </section>}
-    {entry && Content && <article class="max-w-[68ch] [overflow-wrap:anywhere]">
-      <a class="quiet-link text-sm" href={`/${section}/`}><Arrow back /> {label}</a>
-      <h1 class="mt-6 mb-5 text-[1.75rem] font-medium leading-[1.15] tracking-tight text-balance sm:text-4xl">{title}</h1>
-      <div class="flex flex-wrap items-baseline gap-x-4 text-sm text-ink-muted">
-        {entry.data.published && <time class="mono-data" datetime={entry.data.published}>{entry.data.published}</time>}
-        <span>{minutes} min read</span>
+    {entry && Content && <article class="[overflow-wrap:anywhere]">
+      <div class="max-w-[68ch]">
+        <a class="quiet-link text-sm" href={`/${section}/`}><Arrow back /> {label}</a>
+        <h1 class="mt-6 mb-5 text-[1.75rem] font-medium leading-[1.15] tracking-tight text-balance sm:text-4xl">{title}</h1>
+        <div class="flex flex-wrap items-baseline gap-x-4 text-sm text-ink-muted">
+          {entry.data.published && <time class="mono-data" datetime={entry.data.published}>{entry.data.published}</time>}
+          <span>{minutes} min read</span>
+        </div>
       </div>
-      <div class="prose-decisions mt-6 border-t border-border pt-8"><Content /></div>
+      <div class="mt-6 grid items-start gap-6 [reading-flow:grid-rows] lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-10">
+        <aside class="contents lg:sticky lg:top-8 lg:col-start-2 lg:row-start-1 lg:block lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto">
+          {headings.length > 1 && <ArticleContents headings={headings} />}
+        </aside>
+        <div class="prose-decisions min-w-0 max-w-[68ch] border-t border-border pt-8 lg:col-start-1 lg:row-start-1"><Content /></div>
+      </div>
     </article>}
     {entry && related.length > 0 && <section class="mt-12 max-w-[68ch] border-t border-border pt-6">
       <h2 class="mb-4 text-sm font-medium">{section === "blog" ? "More from the blog" : "More engineering notes"}</h2>

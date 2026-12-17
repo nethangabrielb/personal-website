@@ -37,7 +37,8 @@ test("publish, failed rebuild and unpublish keep private drafts out of static pa
   await writeFile(join(dir, "media", "private.webp"), "draft");
   await writeFile(join(dir, "drafts.json"), "private");
   const current = (path) => readFile(join(dir,"current/dist",path),"utf8");
-  await publish(dir, [...notes, {...post, body: post.body + "\n\n![Example](/uploads/" + image + ")"}]);
+  const body = post.body + "\n\n![Example](/uploads/" + image + ")\n\n## First\n\n### Detail\n\n## First\n\n#### Nested";
+  await publish(dir, [...notes, { ...post, body }, { ...post, id: "short", slug: "short", body: "## One" }]);
   assert.deepEqual(await readdir(join(dir, "current/dist/uploads")), [image]);
   assert.match(await current("index.html"), /blog\/test\//);
   assert.doesNotMatch(await current("sitemap.xml"), /admin/);
@@ -46,11 +47,18 @@ test("publish, failed rebuild and unpublish keep private drafts out of static pa
   for (const url of ["/../live.json", "/../../drafts.json", "/%2e%2e/live.json", "/uploads/private.webp", "/missing/"]) {
     assert.equal((await publicFile(dir, url)).status, 404);
   }
-  assert.match(await current("blog/test/index.html"), /Custom title/);
+  const article = await current("blog/test/index.html");
+  assert.match(article, /Custom title/);
+  const toc = article.match(/<article-contents\b[\s\S]*?<\/article-contents>/)?.[0] ?? "";
+  const anchors = [...toc.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(anchors, ["first", "detail", "first-1"]);
+  for (const slug of anchors) assert.ok(article.includes(`id="${slug}"`));
+  assert.equal((await current("blog/short/index.html")).includes("<article-contents"), false);
   assert.match(await current("rss.xml"), /Synthetic &amp; &lt;example&gt;/);
   assert.match(await current("sitemap.xml"), /blog\/test\//);
   const note = await current("notes/how-diffradius-analyzes-code-changes/index.html");
   assert.match(note, /checkout.ts/);
+  assert.ok(note.includes('href="#reverse-the-arrows-to-find-consumers"'));
   assert.equal(note.match(/<pre[^>]+data-language="text"[^>]*>/)?.[0].includes("github-light"), true);
   await assert.rejects(publish(dir, [{...post,body:"![missing](/uploads/00000000-0000-4000-8000-000000000000.webp)"}]));
   assert.match(await current("blog/test/index.html"), /Test body/);

@@ -1,0 +1,80 @@
+---
+interface Props {
+  headings: { depth: number; slug: string; text: string }[];
+}
+const { headings } = Astro.props;
+const topLevel = Math.min(...headings.map(({ depth }) => depth));
+---
+<article-contents class="block min-w-0 border-t border-border pt-5 lg:mb-6 lg:pt-8">
+  <details>
+    <summary class="cursor-pointer text-sm font-medium marker:text-ink-muted">On this page</summary>
+    <nav aria-label="On this page" class="mt-4 max-h-[50dvh] overflow-y-auto py-1 lg:max-h-[max(6rem,calc(100dvh-22rem))]">
+      <ol class="border-l border-border">
+        {headings.map(({ depth, slug, text }) => (
+          <li>
+            <a href={`#${slug}`} class:list={[
+              "-ml-px block border-l border-transparent py-1.5 pr-2 text-[0.84375rem] leading-5 text-ink-secondary outline-offset-[-2px] hover:text-ink aria-[current=location]:border-ink aria-[current=location]:font-medium aria-[current=location]:text-ink",
+              depth > topLevel ? "pl-7" : "pl-4",
+            ]}>{text}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </details>
+</article-contents>
+
+<script>
+  class ArticleContents extends HTMLElement {
+    private controller?: AbortController;
+    private frame = 0;
+
+    connectedCallback() {
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      const wide = window.matchMedia("(min-width: 64rem)");
+      const details = this.querySelector("details")!;
+      const nav = this.querySelector("nav")!;
+      const links = Array.from(nav.querySelectorAll("a"));
+      const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+      let current: HTMLAnchorElement | undefined;
+
+      const update = () => {
+        this.frame = 0;
+        if (!details.open) return;
+        const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+        let next: HTMLAnchorElement | undefined;
+        for (const [index, heading] of headings.entries()) {
+          if (!heading) continue;
+          if (!bottom && heading.getBoundingClientRect().top > Math.max(48, window.innerHeight * .2)) break;
+          next = links[index];
+        }
+        if (current === next) return;
+        current?.removeAttribute("aria-current");
+        current = next;
+        current?.setAttribute("aria-current", "location");
+        if (!current || !wide.matches || nav.contains(document.activeElement)) return;
+        const bounds = nav.getBoundingClientRect();
+        const item = current.getBoundingClientRect();
+        if (item.top < bounds.top) nav.scrollTop += item.top - bounds.top;
+        else if (item.bottom > bounds.bottom) nav.scrollTop += item.bottom - bounds.bottom;
+      };
+      const queue = () => {
+        if (!this.frame) this.frame = requestAnimationFrame(update);
+      };
+      const resize = () => { details.open = wide.matches; };
+      resize();
+      wide.addEventListener("change", resize, { signal });
+      details.addEventListener("toggle", queue, { signal });
+      window.addEventListener("scroll", queue, { passive: true, signal });
+      window.addEventListener("resize", queue, { signal });
+      queue();
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+    }
+  }
+  customElements.define("article-contents", ArticleContents);
+</script>
