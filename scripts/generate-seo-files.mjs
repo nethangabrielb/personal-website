@@ -5,7 +5,7 @@ const assets = new URL("../public/", import.meta.url);
 
 // Use emitted canonical URLs so drafts and the 404 page never enter the sitemap.
 const pages = (await readdir(output, { recursive: true }))
-  .filter((file) => file.endsWith("index.html"))
+  .filter((file) => file.endsWith("index.html") && file !== "admin/index.html")
   .sort();
 const urls = await Promise.all(pages.map(async (page) => {
   const html = await readFile(new URL(page, output), "utf8");

@@ -1,0 +1,84 @@
+---
+import "@fontsource-variable/geist";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@/styles/global.css";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Writing studio | Nethan Bagasbas</title>
+  </head>
+  <body class="mx-auto max-w-[1080px] px-6 pb-16 sm:px-10">
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-border py-4">
+      <a class="font-mono text-[0.84375rem] text-ink-secondary" href="/">nethangabrielb.dev</a>
+      <button hidden id="logout">Sign out</button>
+    </header>
+    <main class="pt-10 sm:pt-14">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 id="heading" tabindex="-1" class="text-2xl font-medium tracking-tight sm:text-[1.625rem]">Writing studio</h1>
+        <button hidden id="new" class="primary">New post</button>
+      </div>
+      <p role="status" id="status" class="my-4 min-h-6 text-sm text-ink-secondary">Checking access…</p>
+      <a id="login" hidden class="inline-link" href="/admin/api/login">Sign in with GitHub</a>
+      <section id="library" hidden>
+        <div class="flex flex-wrap items-end justify-between gap-4 pb-5">
+          <label>Show<select id="filter"><option>All posts</option><option>Draft</option><option>Published</option><option>Scheduled</option></select></label>
+          <button id="backup">Export writing</button>
+        </div>
+        <ul id="posts"></ul>
+      </section>
+      <form hidden id="editor">
+        <fieldset class="grid min-w-0 gap-7">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="back">All posts</button>
+            <button type="button" id="preview">Preview</button>
+            <button type="button" id="save">Save draft</button>
+            <button class="primary" id="publish">Publish</button>
+          </div>
+          <div class="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-10">
+            <div class="grid min-w-0 gap-5">
+              <label>Title<input name="title" required maxlength="180" class="text-xl font-medium" /></label>
+              <label>Description<textarea name="description" required rows="2" maxlength="400"></textarea></label>
+              <label>Article (Markdown)<textarea id="body" name="body" required rows="17" class="text-base leading-relaxed"></textarea></label>
+              <label>Insert an image or drop one into the article<input type="file" id="upload" accept="image/png,image/jpeg,image/webp" /></label>
+              <details><summary>Image library</summary><div id="gallery" class="mt-3 flex flex-wrap gap-2"></div></details>
+            </div>
+            <div class="grid min-w-0 gap-5">
+              <label>Section<select name="section"><option value="blog">Blog</option><option value="notes">Engineering notes</option></select></label>
+              <label>URL slug<input name="slug" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="my-first-post" /></label>
+              <label>Publication date (UTC)<input id="date" name="published" type="date" /></label>
+              <label>Search title (optional)<input name="seoTitle" maxlength="180" /></label>
+              <label>Previous drafts<select id="history"></select></label>
+              <button type="button" id="export">Download Markdown</button>
+              <button type="button" id="unpublish">Unpublish</button>
+              <button type="button" id="delete">Delete draft</button>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+      <dialog class="m-auto h-[90dvh] w-[min(94vw,800px)] rounded-[6px] p-5 backdrop:bg-black/30">
+        <form method="dialog" class="mb-3 flex justify-end"><button>Close preview</button></form>
+        <iframe class="h-[calc(100%-4rem)] w-full" sandbox="allow-same-origin" title="Private article preview"></iframe>
+      </dialog>
+    </main>
+    <script src="../scripts/studio.ts"></script>
+  </body>
+</html>
+<style is:global>
+  body:has(#editor) :is(label,button,summary) { font-size: .875rem; font-weight: 500; }
+  body:has(#editor) :is(input,textarea,select,button) {
+    min-width: 0; max-width: 100%; border: 1px solid var(--border-strong); border-radius: 4px;
+    background: var(--bg); padding: .5rem .75rem; min-height: 44px;
+  }
+  body:has(#editor) :is(input,textarea,select) { display: block; width: 100%; margin-top: .375rem; font-weight: 400; font-size: 1rem; }
+  body:has(#editor) :is(button,summary,select,input[type=file]) { cursor: pointer; }
+  body:has(#editor) button:hover { background: var(--surface); }
+  body:has(#editor) button.primary { background: var(--ink); color: var(--bg); }
+  body:has(#editor) button.primary:hover { background: var(--ink-secondary); }
+  body:has(#editor) button:disabled { opacity: .6; cursor: wait; }
+  #posts button { border: 0; border-top: 1px solid var(--border); border-radius: 0; text-align: left; padding: 1.25rem 0; width: 100%; overflow-wrap: anywhere; font-size: 1rem; }
+  #posts span { display: block; margin-top: .25rem; font-size: .875rem; color: var(--ink-secondary); font-weight: 400; }
+</style>

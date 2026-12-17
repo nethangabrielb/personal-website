@@ -1,0 +1,10 @@
+[functions]
+  directory = "scripts/netlify"
+  node_bundler = "esbuild"
+  external_node_modules = ["sharp", "astro"]
+
+[[redirects]]
+  from = "/admin/api/*"
+  to = "/.netlify/functions/studio/:splat"
+  status = 200
+  force = true
