@@ -1,14 +1,14 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import type { Article } from "@/data/notes";
 
-interface Props { notes: CollectionEntry<"notes">[]; expanded?: boolean }
+interface Props { notes: Article[]; expanded?: boolean }
 const { notes, expanded } = Astro.props;
 ---
 <ul class:list={[expanded ? "space-y-7" : "space-y-3"]}>
-  {notes.map(({ id, data }) => (
+  {notes.map(({ collection, id, data }) => (
     <li>
       <div class="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
-        <a class="primary-link text-[0.96875rem]" href={`/notes/${id}/`}>{data.title}</a>
+        <a class="primary-link [overflow-wrap:anywhere] text-[0.96875rem]" href={`/${collection}/${id}/`}>{data.title}</a>
         {data.published && <time class="mono-data text-ink-muted" datetime={data.published}>{data.published}</time>}
       </div>
       {expanded && <p class="mt-2 max-w-[64ch] text-[0.9375rem] text-ink-secondary">{data.description}</p>}

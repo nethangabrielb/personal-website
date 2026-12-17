@@ -1,0 +1,62 @@
+---
+import { render } from "astro:content";
+
+import Arrow from "@/components/Arrow";
+import NoteList from "@/components/NoteList.astro";
+import { type Article, publishedNotes, type Section, sections } from "@/data/notes";
+import { SITE } from "@/data/site";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+  return (await Promise.all((Object.keys(sections) as Section[]).map(async (section) => {
+    const articles = await publishedNotes(section);
+    if (section === "notes" && !articles.length) return [];
+    return [
+      { params: { section, slug: undefined }, props: { section, articles } },
+      ...articles.map((entry) => ({ params: { section, slug: entry.id }, props: { section, articles, entry } })),
+    ];
+  }))).flat();
+}
+
+interface Props { section: Section; articles: Article[]; entry?: Article }
+const { section, articles, entry } = Astro.props;
+const { label, description } = sections[section];
+const Content = entry ? (await render(entry)).Content : null;
+const title = entry?.data.title ?? label;
+const hasNotes = section === "notes" || articles.length > 0 || (await publishedNotes()).length > 0;
+const related = articles.filter((article) => article.id !== entry?.id).slice(0, 2);
+const minutes = Math.max(1, Math.ceil((entry?.body?.trim().split(/\s+/).length ?? 0) / 220));
+---
+<BaseLayout title={`${entry?.data.seoTitle || title} — ${SITE.name}`} headline={title}
+  canonicalPath={entry ? `/${section}/${entry.id}/` : `/${section}/`}
+  kind={entry ? "Article" : "CollectionPage"} published={entry?.data.published}
+  description={entry?.data.description ?? description}>
+  <div class="mx-auto w-full max-w-[1080px] px-6 pt-10 sm:px-10 sm:pt-14">
+    {!entry && <section class="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
+      <div>
+        <h1 class="text-2xl font-medium tracking-tight sm:text-[1.625rem]">{title}</h1>
+        <a class="inline-link mt-3 inline-block text-sm" href="/rss.xml" data-astro-reload>Subscribe via RSS</a>
+      </div>
+      {articles.length ? <NoteList notes={articles} expanded /> : (
+        <div>
+          <p class="text-ink-secondary">No blog posts yet.</p>
+          {hasNotes ? <a class="inline-link mt-2 inline-block" href="/notes/">Read the engineering notes <Arrow /></a>
+            : <a class="inline-link mt-2 inline-block" href="/work/">View projects <Arrow /></a>}
+        </div>
+      )}
+    </section>}
+    {entry && Content && <article class="max-w-[68ch] [overflow-wrap:anywhere]">
+      <a class="quiet-link text-sm" href={`/${section}/`}><Arrow back /> {label}</a>
+      <h1 class="mt-6 mb-5 text-[1.75rem] font-medium leading-[1.15] tracking-tight text-balance sm:text-4xl">{title}</h1>
+      <div class="flex flex-wrap items-baseline gap-x-4 text-sm text-ink-muted">
+        {entry.data.published && <time class="mono-data" datetime={entry.data.published}>{entry.data.published}</time>}
+        <span>{minutes} min read</span>
+      </div>
+      <div class="prose-decisions mt-6 border-t border-border pt-8"><Content /></div>
+    </article>}
+    {entry && related.length > 0 && <section class="mt-12 max-w-[68ch] border-t border-border pt-6">
+      <h2 class="mb-4 text-sm font-medium">{section === "blog" ? "More from the blog" : "More engineering notes"}</h2>
+      <NoteList notes={related} />
+    </section>}
+  </div>
+</BaseLayout>

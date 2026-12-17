@@ -65,6 +65,7 @@ const isWork = Astro.url.pathname.startsWith("/work");
     <meta name="robots" content={canonicalPath === "/404" ? "noindex" : "index, follow, max-image-preview:large"} />
     {canonicalPath !== "/404" && <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")} />}
     <meta name="theme-color" content="#FFFFFF" />
+    <link rel="alternate" type="application/rss+xml" title="Blog and engineering notes" href="/rss.xml" />
     <link rel="canonical" href={canonicalUrl} />
 
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2" />
@@ -115,6 +116,7 @@ const isWork = Astro.url.pathname.startsWith("/work");
           {[
             { label: "Work", href: "/#work", active: isWork },
             ...(hasNotes ? [{ label: "Notes", href: "/notes/", active: isNotes }] : []),
+            { label: "Blog", href: "/blog/", active: canonicalPath.startsWith("/blog/") },
             { label: "About", href: "/about/", active: isAbout },
           ].map(({ label, href, active }) => (
             <a

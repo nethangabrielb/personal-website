@@ -177,6 +177,26 @@ a[target="_blank"]::after {
   line-height: 1.5;
 }
 
+.prose-decisions img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.prose-decisions blockquote {
+  border-inline-start: 2px solid var(--border-strong);
+  padding-inline-start: 1rem;
+}
+
+.prose-decisions ol {
+  list-style: decimal;
+  padding-inline-start: 1.5rem;
+}
+
+.prose-decisions ol > li::before {
+  display: none;
+}
+
 .prose-decisions table {
   width: 100%;
   font-size: clamp(0.8125rem, 2vw, 0.9375rem);

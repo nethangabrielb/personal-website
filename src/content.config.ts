@@ -56,14 +56,18 @@ const work = defineCollection({
     "Choose one preview: primaryImage or benchmark"),
 });
 
-const notes = defineCollection({
-  loader: glob({ base: "./src/content/notes", pattern: "**/*.mdx" }),
+const writing = (section: "blog" | "notes") => defineCollection({
+  loader: glob({ base: `./src/content/${section}`, pattern: "**/*.{md,mdx}" }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    seoTitle: z.string().optional(),
     published: z.iso.date().optional(),
     draft: z.boolean().default(false),
   }),
 });
 
-export const collections = { work, notes };
+const notes = writing("notes");
+const blog = writing("blog");
+
+export const collections = { work, notes, blog };

@@ -7,7 +7,7 @@ import { projectLinks, publishedWork } from "@/data/projects";
 import { EDUCATION, EXPERIENCE, SITE } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
-const [work, notes] = await Promise.all([publishedWork(), publishedNotes()]);
+const [work, notes, blog] = await Promise.all([publishedWork(), publishedNotes(), publishedNotes("blog")]);
 const projects = work
   .filter(({ data }) => data.featuredOrder !== undefined)
   .sort((a, b) => (a.data.featuredOrder ?? 0) - (b.data.featuredOrder ?? 0));
@@ -123,6 +123,13 @@ const showcaseProjects: ShowcaseProject[] = projects.map((entry) => ({
       <section class="border-t border-border py-12 sm:py-16 grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
         <h2 class="text-sm font-medium"><a class="quiet-link" href="/notes/">Engineering notes</a></h2>
         <NoteList notes={notes.slice(0, 3)} />
+      </section>
+    )}
+
+    {blog.length > 0 && (
+      <section class="border-t border-border py-12 sm:py-16 grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
+        <h2 class="text-sm font-medium"><a class="quiet-link" href="/blog/">Blog</a></h2>
+        <NoteList notes={blog.slice(0, 3)} />
       </section>
     )}
 
