@@ -16,6 +16,12 @@ ASTRO_TELEMETRY_DISABLED=1 pnpm build
 
 `pnpm preview` serves the generated `dist/` directory. Publish that directory as static files. Use `pnpm build` rather than invoking Astro directly: the postbuild script reads emitted page canonicals and updates `robots.txt` and `sitemap.xml` in both `dist/` and `public/`. No server process is required for file-based publishing. Use the Netlify Functions setup below for hosted editing. The standalone Node service is a separate alternative.
 
+## Article navigation and reader stars
+
+Blog posts and engineering notes with at least two level-two or level-three headings get an automatic “On this page” list. Each article also has a shared constellation on Netlify. It appears under the contents on desktop and after the article on small screens. Click a spot or activate **Add a star** with the keyboard. Once the drawing fills up, stars change color instead of accumulating more points.
+
+The `/api/constellation` function uses the site-wide `article-skies` Netlify Blobs store. No extra API key is needed. Reads and writes count toward Netlify usage. Each page path has its own drawing, so changing a slug starts a new sky. Readers see the shared pattern on page load and after contributing, not a live stream or public totals. The five-star allowance uses a random per-article browser identifier in local storage and a hashed allowance record alongside the drawing. Clearing site data or switching devices can reset it; this is not proof of unique people. Netlify rate limits the endpoint, and conditional writes protect simultaneous updates. A static-only preview does not host this function.
+
 ## Owner-only writing studio
 
 The blog archive is at `/blog/`. The latest three posts appear on the homepage once published. Blog posts and engineering notes share `/rss.xml`. The public site contains only a sign-in shell at `/admin/`; deploying `dist/` alone does **not** enable editing.

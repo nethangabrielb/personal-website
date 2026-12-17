@@ -3,6 +3,9 @@
   node_bundler = "esbuild"
   external_node_modules = ["sharp", "astro"]
 
+[functions.constellation]
+  included_files = ["public/sitemap.xml"]
+
 [[redirects]]
   from = "/admin/api/*"
   to = "/.netlify/functions/studio/:splat"

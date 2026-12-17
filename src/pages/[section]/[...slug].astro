@@ -4,6 +4,7 @@ import { render } from "astro:content";
 import Arrow from "@/components/Arrow";
 import ArticleContents from "@/components/ArticleContents.astro";
 import NoteList from "@/components/NoteList.astro";
+import ReaderSky from "@/components/ReaderSky.astro";
 import { type Article, publishedNotes, type Section, sections } from "@/data/notes";
 import { SITE } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -60,6 +61,7 @@ const minutes = Math.max(1, Math.ceil((entry?.body?.trim().split(/\s+/).length ?
       <div class="mt-6 grid items-start gap-6 [reading-flow:grid-rows] lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-10">
         <aside class="contents lg:sticky lg:top-8 lg:col-start-2 lg:row-start-1 lg:block lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto">
           {headings.length > 1 && <ArticleContents headings={headings} />}
+          <ReaderSky page={`/${section}/${entry.id}/`} />
         </aside>
         <div class="prose-decisions min-w-0 max-w-[68ch] border-t border-border pt-8 lg:col-start-1 lg:row-start-1"><Content /></div>
       </div>

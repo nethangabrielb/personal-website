@@ -1,0 +1,57 @@
+---
+import { positions, starLimit } from "@/data/constellation";
+
+interface Props { page: string }
+const { page } = Astro.props;
+const points = positions(page);
+---
+<reader-sky hidden data-page={page} class="order-last block w-full max-w-[20rem] border-t border-border pt-6 lg:pt-5">
+  <h2 class="text-sm font-medium">Enjoyed this?</h2>
+  <button type="button" aria-label="Add a star to the shared constellation" aria-describedby="sky-status" aria-disabled="true">
+    <svg viewBox="0 0 240 120" aria-hidden="true">
+      <g class="threads"></g>
+      {points.map(({ x, y }) => (
+        <g transform={`translate(${x} ${y})`} data-point>
+          <circle class="speck" r="1" />
+          <g class="star">
+            <circle class="halo" r="8" opacity=".1" />
+            <path d="M0 -6 Q.75 -.9 5 0 Q.75 .9 0 6 Q-.75 .9 -5 0 Q-.75 -.9 0 -6Z" />
+          </g>
+        </g>
+      ))}
+    </svg>
+    <span class="flex items-center justify-between gap-3 text-[0.84375rem]">
+      <span data-action class="inline-link">Add a star</span>
+      <span class="flex gap-1.5" aria-hidden="true">
+        {Array.from({length: starLimit}, () => <span class="mark"></span>)}
+      </span>
+    </span>
+  </button>
+  <p class="mt-1 text-[0.8125rem] text-ink-muted" id="sky-status" role="status"></p>
+</reader-sky>
+<script src="../scripts/reader-sky.ts"></script>
+<style>
+  button { display: block; width: 100%; text-align: left; touch-action: manipulation; }
+  button[aria-disabled=false] { cursor: pointer; }
+  button[aria-disabled=false]:hover .inline-link { color: var(--ink); text-decoration-color: currentColor; }
+  button[aria-disabled=true] .inline-link { text-decoration: none; }
+  svg { width: 100%; margin-block: .375rem .625rem; overflow: visible; }
+  .threads { fill: none; stroke: var(--ink-muted); stroke-width: .8; stroke-opacity: .46; }
+  .speck { fill: var(--border-strong); }
+  .star { display: none; fill: currentColor; transform-origin: 0 0; }
+  [data-tone] .star { display: block; }
+  [data-tone] .speck { display: none; }
+  [data-tone="0"] .star { transform: scale(.65); color: var(--ink-secondary); }
+  [data-tone="0"] .halo { display: none; }
+  .mark { height: 6px; width: 6px; border-radius: 50%; background: var(--border-strong); }
+  .mark.used { background: var(--ink-secondary); }
+  @media (prefers-reduced-motion: no-preference) {
+    .star, .mark { transition: color 240ms ease-out, background 240ms ease-out; }
+    .threads :global(line) { animation: join 420ms ease-out; }
+    .arrived .star { animation: bloom 520ms ease-out; }
+    .arrived .halo { animation: ripple 650ms ease-out; }
+  }
+  @keyframes join { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+  @keyframes bloom { 0% { transform: scale(.25); } 45% { transform: scale(1.45) rotate(18deg); } 100% { transform: scale(1); } }
+  @keyframes ripple { from { opacity: .32; transform: scale(.3); } to { opacity: .1; transform: scale(1); } }
+</style>
