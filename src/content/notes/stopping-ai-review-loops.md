@@ -3,7 +3,7 @@ title: "Stopping Autonomous Code Review Loops with Delta-Only Fix Verification"
 description: "Why autonomous LLM code reviews spiral on follow-ups, and the 6 mechanical constraints I wired into my ticket runner to verify repair commits without looping."
 published: "2026-12-17"
 studioId: "1765e8b3-5a4c-4708-9fdd-8f592e3b0210"
-studioVersion: "8f56ec66-ff05-435c-af63-22417ec358da"
+studioVersion: "873d5fd0-1266-47ed-9e8f-7548a54fe693"
 ---
 
 # Why Pass 2 Shouldn't Be a Code Reviewer
@@ -18,7 +18,7 @@ It got to a point where the whole thing had been looping for 7 hours straight an
 
 That experience pushed me to kill the swarm completely.
 
-After a while, I came across Matt Pocock's work while scrolling through X. I dug into it a bit more, and it I immediately ditched my old workflow I came up with myself (which I believe was so inefficient) and wanted to adopt the parts of his workflow that suited me best: breaking big tasks into small, dependency-ordered tickets (`01-*.md`, `02-*.md`, `03-*.md`) and running each one in a fresh context through my own runner (`ralph-tickets.sh`).
+After a while, I came across Matt Pocock's work while scrolling through X. I dug into it a bit more, and I immediately ditched my old workflow I came up with myself (which I believe was so inefficient) and wanted to adopt the parts of his workflow that suited me best: breaking big tasks into small, dependency-ordered tickets (`01-*.md`, `02-*.md`, `03-*.md`) and running each one in a fresh context through my own runner (`ralph-tickets.sh`).
 
 Here is how that setup actually works in practice:
 
