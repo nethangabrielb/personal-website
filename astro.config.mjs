@@ -6,6 +6,7 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   site: "https://nethangabrielb.dev",
   output: "static",
+  markdown: { shikiConfig: { theme: "github-light" } },
   integrations: [mdx(), react()],
   vite: {
     plugins: [tailwindcss()],
