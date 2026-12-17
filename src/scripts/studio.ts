@@ -1,4 +1,4 @@
-export {};
+import { type Format, format } from "@/scripts/format";
 
 type Fields = Record<"title" | "slug" | "description" | "body" | "section" | "published" | "seoTitle", string>;
 type Post = Fields & { id: string; version: string; scheduled?: Fields; history?: Fields[] };
@@ -168,6 +168,33 @@ history.onchange = () => {
 };
 window.onbeforeunload = event => {
   if (dirty || saving) event.preventDefault();
+};
+
+function applyFormat(action: Format) {
+  const { selectionStart, selectionEnd, scrollTop } = body;
+  const edit = format(body.value, selectionStart, selectionEnd, action);
+  const from = edit.from ?? selectionStart;
+  body.setRangeText(edit.text, from, edit.to ?? selectionEnd);
+  body.focus({ preventScroll: true });
+  body.setSelectionRange(from + edit.start, from + edit.end);
+  body.scrollTop = scrollTop;
+  changed();
+}
+
+element("formatting").onclick = event => {
+  const target = event.target;
+  if (target instanceof HTMLButtonElement && target.dataset.format) {
+    applyFormat(target.dataset.format as Format);
+  }
+};
+
+body.onkeydown = event => {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.isComposing) return;
+  const shortcuts: Record<string, Format> = { b: "bold", i: "italic", k: "link" };
+  const action = shortcuts[event.key.toLowerCase()];
+  if (!action) return;
+  event.preventDefault();
+  if (!event.repeat) applyFormat(action);
 };
 
 function insert(name: string) {
