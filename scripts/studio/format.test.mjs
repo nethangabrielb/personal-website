@@ -19,6 +19,18 @@ test("empty selection inserts a selected placeholder, links select the address",
   assert.equal(link.text.slice(link.start, link.end), "https://");
 });
 
+test("math selections stay editable and tables do not swallow adjacent paragraphs", () => {
+  const inline = format("Use x^2", 4, 7, "math");
+  assert.equal(inline.text, "$x^2$");
+  assert.equal(inline.text.slice(inline.start, inline.end), "x^2");
+  const block = format("a+b", 0, 3, "equation");
+  assert.equal(block.text, "$$\na+b\n$$");
+  assert.equal(block.text.slice(block.start, block.end), "a+b");
+  const table = format("Before\nA|B\nAfter", 7, 10, "table");
+  assert.equal(table.text, "\n| A\\|B | Value |\n| --- | ---: |\n| Item | 1 |\n");
+  assert.equal(table.text.slice(table.start, table.end), "A\\|B");
+});
+
 test("fences protect embedded backticks and list formatting handles multiple lines", () => {
   assert.equal(format("a```b", 1, 4, "block").text, "\n\n````text\n```\n````\n\n");
   assert.equal(format("one\ntwo", 0, 7, "list").text, "- one\n- two");

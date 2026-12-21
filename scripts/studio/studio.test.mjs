@@ -37,7 +37,8 @@ test("publish, failed rebuild and unpublish keep private drafts out of static pa
   await writeFile(join(dir, "media", "private.webp"), "draft");
   await writeFile(join(dir, "drafts.json"), "private");
   const current = (path) => readFile(join(dir,"current/dist",path),"utf8");
-  const body = post.body + "\n\n![Example](/uploads/" + image + ")\n\n## First\n\n### Detail\n\n## First\n\n#### Nested";
+  const body = post.body + "\n\n![Example](/uploads/" + image + ")\n\n## First\n\n### Detail\n\n## First\n\n#### Nested" +
+    "\n\n## Rate $x$\n\n| Input | Output |\n| --- | ---: |\n| $x$ | $x^2$ |\n\n$$\n\\frac{1}{2}\n$$";
   await publish(dir, [...notes, { ...post, body }, { ...post, id: "short", slug: "short", body: "## One" }]);
   assert.deepEqual(await readdir(join(dir, "current/dist/uploads")), [image]);
   assert.match(await current("index.html"), /blog\/test\//);
@@ -51,7 +52,10 @@ test("publish, failed rebuild and unpublish keep private drafts out of static pa
   assert.match(article, /Custom title/);
   const toc = article.match(/<article-contents\b[\s\S]*?<\/article-contents>/)?.[0] ?? "";
   const anchors = [...toc.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(anchors, ["first", "detail", "first-1"]);
+  assert.deepEqual(anchors, ["first", "detail", "first-1", "rate-x"]);
+  assert.match(toc, />Rate x<\/a>/);
+  assert.match(article, /<td[^>]*><span class="katex">/);
+  assert.match(article, /class="katex-display".*<mfrac>/s);
   for (const slug of anchors) assert.ok(article.includes(`id="${slug}"`));
   assert.equal((await current("blog/short/index.html")).includes("<article-contents"), false);
   assert.match(await current("rss.xml"), /Synthetic &amp; &lt;example&gt;/);

@@ -1,7 +1,7 @@
 [functions]
   directory = "scripts/netlify"
   node_bundler = "esbuild"
-  external_node_modules = ["sharp", "astro"]
+  external_node_modules = ["sharp", "astro", "@astrojs/markdown-satteri"]
 
 [functions.constellation]
   included_files = ["public/sitemap.xml"]

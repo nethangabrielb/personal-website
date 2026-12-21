@@ -3,6 +3,7 @@ import "@fontsource-variable/geist";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@/styles/global.css";
+import "@/styles/article.css";
 
 import Arrow from "@/components/Arrow";
 import { formats } from "@/scripts/format";
@@ -99,7 +100,7 @@ const filters = [
                   </div>
                   <textarea id="body" name="body" required rows="15" aria-describedby="markdown-help"></textarea>
                 </div>
-                <p id="markdown-help" class="mt-2 text-[0.84375rem] text-ink-muted">Select text to format it, or choose a format and start typing.</p>
+                <p id="markdown-help" class="mt-2 text-[0.84375rem] text-ink-muted">Select text or choose a format to insert an example. Use $…$ for inline math or $$ on separate lines for an equation.</p>
               </div>
               <div class="flex flex-wrap items-baseline gap-x-5 gap-y-3 text-[0.84375rem]">
                 <label class="inline-link cursor-pointer focus-within:outline-2 focus-within:outline-offset-2">Insert image<input class="sr-only" type="file" id="upload" accept="image/png,image/jpeg,image/webp" /></label>

@@ -57,6 +57,27 @@ function fakeGithub(t) {
   return {tree, files, conflict: value => { reject = value; }};
 }
 
+test("private preview renders table math but leaves code literal and malformed math readable", async t => {
+  fakeGithub(t);
+  const call = (name, data) => handle(name, new Request("https://example.test", {
+    method: "POST", body: JSON.stringify(data),
+  }), "synthetic");
+  const body = [
+    "Costs $5 and $10.", "$$a+b$$",
+    "| Variable | Value |\n| --- | ---: |\n| $x$ | 2 |",
+    "$$\n\\frac{1}{2}\n$$", "`$literal$`", "$\\invalidcommand$", "![Draft](/uploads/plot.webp)",
+  ].join("\n\n");
+  const saved = await call("save", { ...article, id: undefined, version: undefined, body });
+  const { html } = await call("preview", saved);
+  assert.ok(html.includes("Costs $5 and $10."));
+  assert.equal(html.match(/class="katex-display"/g)?.length, 2);
+  assert.match(html, /<td[^>]*><span class="katex">/);
+  assert.match(html, /class="katex-display".*<mfrac>/s);
+  assert.match(html, /<code>\$literal\$<\/code>/);
+  assert.match(html, /\\invalidcommand/);
+  assert.match(html, /src="\/admin\/api\/media\/plot.webp"/);
+});
+
 test("hosted first save, failed branch update, retry, draft isolation and unpublish", async t => {
   const git = fakeGithub(t);
   const call = (name, data) => handle(name, new Request("https://example.test", data ? {method:"POST",body:JSON.stringify(data)} : {}), "synthetic");

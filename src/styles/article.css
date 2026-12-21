@@ -1,0 +1,55 @@
+@import "katex/dist/katex.min.css";
+
+.prose-decisions.article-markdown {
+  :is(h1, h2, h3, h4, h5, h6, dt) {
+    color: var(--ink);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.25rem; }
+  h3 { font-size: 1.0625rem; }
+  :is(h5, h6) { font-size: 0.875rem; }
+  h6 { color: var(--ink-secondary); }
+
+  > * + :is(h1, h4, h5, h6, ul) { margin-top: 1.5rem; }
+  :is(li, blockquote) > * + *, dd + dt { margin-top: 0.75rem; }
+  dd { padding-inline-start: 1.125rem; }
+  hr { margin-block: 2rem; border-color: var(--border); }
+
+  li:has(> input[type="checkbox"], > p > input[type="checkbox"]) {
+    padding-inline-start: 0;
+    &::before { display: none; }
+    input { accent-color: var(--ink); margin-inline-end: 0.25rem; }
+  }
+
+  :not(pre) > code {
+    background: var(--surface);
+    border-radius: 4px;
+    padding: 0.125rem 0.25rem;
+  }
+
+  .table-scroll, .katex-display {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  table { text-align: start; overflow-wrap: normal; }
+  :is(th, td) { padding: 0.625rem 0.75rem; vertical-align: top; }
+  .table-scroll th { background: var(--surface); text-align: inherit; }
+
+  .katex { color: var(--ink); font-size: 1.1em; }
+  .katex-display { padding-block: 0.5rem; }
+  .katex-display > .katex { min-width: max-content; }
+  .katex-error { font-family: var(--font-mono); text-decoration: underline dotted; }
+
+  .footnotes {
+    margin-top: 2.25rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    font-size: 0.875rem;
+  }
+}

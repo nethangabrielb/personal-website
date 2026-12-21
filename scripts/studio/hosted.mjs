@@ -3,15 +3,14 @@ import { randomUUID } from "node:crypto";
 import { commitRelease, library, mediaName, published, repositories, saveState } from "./github.mjs";
 import { InputError, save, snapshot, today, validate } from "./posts.mjs";
 
-async function preview(post, key) {
-  const response = await fetch("https://api.github.com/markdown", {
-    method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ mode: "markdown", text: post.body }), signal: AbortSignal.timeout(12000),
-  });
-  if (!response.ok) throw new InputError("Preview failed. The draft is still private.");
-  const html = (await response.text()).replaceAll('src="/uploads/', 'src="/admin/api/media/');
+let renderer;
+async function preview(post) {
+  const { markdown } = await import("../../src/markdown.mjs");
+  renderer ??= markdown.processor.createRenderer(markdown);
+  const { code } = await (await renderer).render(post.body);
+  const html = code.replaceAll('src="/uploads/', 'src="/admin/api/media/');
   const title = post.title.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-  return { html: `<article><h1 class="text-2xl font-medium">${title}</h1><div class="prose-decisions mt-6">${html}</div></article>` };
+  return { html: `<article class="max-w-[68ch] [overflow-wrap:anywhere]"><h1 class="text-[1.75rem] font-medium leading-[1.15] tracking-tight text-balance sm:text-4xl">${title}</h1><div class="prose-decisions article-markdown mt-6 border-t border-border pt-8">${html}</div></article>` };
 }
 
 // Claim the private revision before changing the public branch. A timed-out
@@ -86,7 +85,7 @@ export async function handle(name, request, key) {
     return { id: next.id, version: next.version };
   }
   if (!post || post.version !== input.version) throw new InputError("Post changed. Reload before continuing.");
-  if (name === "preview") return preview(post, key);
+  if (name === "preview") return preview(post);
   if (name === "publish") {
     validate(post, posts.flatMap(item => item.scheduled ?? []));
     if (post.published > today()) {

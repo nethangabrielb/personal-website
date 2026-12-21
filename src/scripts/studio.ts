@@ -283,8 +283,8 @@ element("preview").onclick = () => {
   void run("Building private preview…", async () => {
     const { html } = await request<{html: string}>("preview", { id: current?.id, version: current?.version });
     const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'), node => node.outerHTML).join("");
-    dialog.querySelector("iframe")!.srcdoc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:">${styles}${html}`;
-    status(library.hosted ? "Private Markdown preview. Published styling may differ." : "Private preview ready.");
+    dialog.querySelector("iframe")!.srcdoc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:">${styles}${html}`;
+    status("Private preview ready.");
     dialog.showModal();
   });
 };

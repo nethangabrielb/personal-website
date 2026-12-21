@@ -1,4 +1,6 @@
 ---
+import "@/styles/article.css";
+
 import { render } from "astro:content";
 
 import Arrow from "@/components/Arrow";
@@ -63,7 +65,7 @@ const minutes = Math.max(1, Math.ceil((entry?.body?.trim().split(/\s+/).length ?
           {headings.length > 1 && <ArticleContents headings={headings} />}
           <ReaderSky page={`/${section}/${entry.id}/`} />
         </aside>
-        <div class="prose-decisions min-w-0 max-w-[68ch] border-t border-border pt-8 lg:col-start-1 lg:row-start-1"><Content /></div>
+        <div class="prose-decisions article-markdown min-w-0 max-w-[68ch] border-t border-border pt-8 lg:col-start-1 lg:row-start-1"><Content /></div>
       </div>
     </article>}
     {entry && related.length > 0 && <section class="mt-12 max-w-[68ch] border-t border-border pt-6">
