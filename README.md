@@ -89,3 +89,9 @@ Run `pnpm test:studio` for synthetic publication, visibility, access-rule and re
 Set `draft: true` in either collection to exclude an entry from routes, listings, and the sitemap. Check contextual links in other articles when moving an entry back to draft.
 
 **Media:** Put optimized WebP screenshots and width variants in `public/`. Supply root-relative `src`, `srcSet`, intrinsic dimensions, descriptive `alt`, and a caption. Use the largest image for `src` so visitors can open it at full resolution. Keep the resume, verification file, icons, and social preview paths stable. After changing the tab icon in `public/nethan-icon.svg`, run `node scripts/generate-favicon.js` to regenerate the PNG and Apple touch variants. See `DESIGN.md` for layout and typography conventions.
+
+## License
+
+The website and writing studio source code are licensed under the [MIT License](LICENSE).
+
+The MIT license does not cover Nethan Bagasbas’s blog posts, engineering notes, case studies, personal information, résumé, photographs, or original artwork. All rights reserved for that content unless otherwise stated. Third-party materials remain subject to their own licenses.
