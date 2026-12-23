@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" fill="none" stroke="#101014" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Pi Orchestrate: two models, one coding session</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #route path[fill="none"] {
+        stroke-dasharray: 1;
+        animation: trace 560ms 120ms ease-out backwards;
+      }
+      @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    }
+  </style>
+  <defs>
+    <pattern id="edge" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="skewY(-30)">
+      <path stroke-width="2" d="M2 0v8"/>
+    </pattern>
+    <g id="contacts" stroke-width="5">
+      <path d="M0 0v12m12-5v12m12-5v12m12-5v12m12-5v12m12-5v12m12-5v12m12-5v12m12-5v12m12-5v12m12-5v12"/>
+    </g>
+    <g id="unit">
+      <path fill="#101014" d="M-176 8 0-92 176 8v30L0 140l-176-102Z"/>
+      <path fill="white" d="M-176 8 0-94 176 8 0 110Z"/>
+      <path fill="white" d="M-145-10 0-94l145 84v27L0 101l-145-84Z"/>
+      <path fill="url(#edge)" d="M0 74 145-10v27L0 101Z"/>
+      <path fill="white" d="M-145-10 0-94l145 84L0 74Z"/>
+      <use href="#contacts" x="-131" y="9"/>
+      <g transform="scale(-1 1)"><use href="#contacts" x="-131" y="9"/></g>
+      <path fill="white" d="M-140-29 0-110l140 81v16L0 68l-140-81Z"/>
+      <path d="M0 52v16"/>
+      <path fill="currentColor" d="M-140-29 0-110l140 81L0 52Z"/>
+      <path stroke="white" stroke-width="3" d="m-157 40 46 27m12 7 7 4M156 41l-9 5m-10 6-8 5"/>
+    </g>
+    <g id="route">
+      <path fill="none" pathLength="1" d="m333 191 125-72q22-13 44 0l74 43"/>
+      <path fill="none" pathLength="1" stroke-width="2" d="m318 183 140-81q22-13 44 0l117 68m-270 30 109-63q22-13 44 0l81 47"/>
+      <path fill="#101014" d="m580 145 24 33-41-5Z"/>
+    </g>
+  </defs>
+  <path fill="white" stroke="none" d="M0 0h960v540H0Z"/>
+  <use href="#route" transform="translate(0 -20)"/>
+  <use href="#route" transform="rotate(180 480 235)"/>
+  <g transform="translate(249 222)">
+    <use href="#unit" color="#101014"/>
+    <path transform="matrix(1 .58 -1 .58 0 -29)" stroke="none" fill="white" d="M-50-37H48v19H33v33q0 9 11 7v17q-34 6-34-20v-37H-12q0 38-6 57h-24q8-23 8-57h-16Z"/>
+  </g>
+  <g transform="translate(711 222)">
+    <use href="#unit" color="white"/>
+    <path transform="matrix(1 .58 -1 .58 0 -29)" stroke-width="12" stroke-linecap="square" d="m-34-21-23 21 23 21M34-21 57 0 34 21M11-36l-22 72"/>
+  </g>
+  <g fill="#101014" stroke="none" font-family="Arial, sans-serif" font-weight="bold" font-size="34" text-anchor="middle">
+    <text x="249" y="455">Orchestrator</text>
+    <text x="711" y="455">Executor</text>
+  </g>
+</svg>

@@ -16,6 +16,7 @@ interface Props {
   kind?: "WebPage" | "ProfilePage" | "CollectionPage" | "CreativeWork" | "Article";
   headline?: string;
   published?: string;
+  workspace?: boolean;
   image?: { src: string; alt: string; width: number; height: number };
 }
 
@@ -23,6 +24,7 @@ const {
   title = SITE.defaultTitle,
   description = SITE.defaultDescription,
   canonicalPath = Astro.url.pathname,
+  workspace = false,
   kind = "WebPage", headline = title, published,
   image = { src: SITE.ogImage, width: 1200, height: 630, alt: `${SITE.name}, full-stack developer. Web applications, developer tools, and local AI inference.` },
 } = Astro.props;
@@ -95,7 +97,7 @@ const isWork = Astro.url.pathname.startsWith("/work");
     <ClientRouter />
   </head>
 
-  <body class="min-h-dvh flex flex-col">
+  <body class:list={["min-h-dvh flex flex-col", workspace && "md:h-dvh"]}>
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-[4px] focus:border focus:border-border-strong focus:bg-bg focus:px-3 focus:py-2 focus:text-sm focus:text-ink"
@@ -103,7 +105,7 @@ const isWork = Astro.url.pathname.startsWith("/work");
       Skip to content
     </a>
 
-    <header class="w-full max-w-[1080px] mx-auto px-6 sm:px-10">
+    <header class:list={["w-full mx-auto px-6 sm:px-10", workspace ? "max-w-[1600px] shrink-0 md:px-7 xl:px-10" : "max-w-[1080px]"]}>
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border py-5">
         <a
           href="/"
@@ -135,13 +137,13 @@ const isWork = Astro.url.pathname.startsWith("/work");
     <main
       id="main-content"
       tabindex="-1"
-      class="flex-1 outline-none"
+      class:list={["flex-1 outline-none", workspace && "md:min-h-0"]}
       transition:animate={fade({ duration: "0.16s" })}
     >
       <slot />
     </main>
 
-    <footer class="w-full max-w-[1080px] mx-auto px-6 sm:px-10 mt-16 sm:mt-20 pb-10">
+    <footer class:list={["w-full max-w-[1080px] mx-auto px-6 sm:px-10 mt-16 sm:mt-20 pb-10", workspace && "md:hidden"]}>
       <div class="border-t border-border pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-[0.84375rem] text-ink-muted">
         <p class="m-0">
           {SITE.name}

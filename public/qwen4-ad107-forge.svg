@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" fill="white" stroke="#101014" stroke-width="4" stroke-linejoin="round">
+  <title>AD107 laptop GPU with heat pipes and a centrifugal cooling fan</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #rotor { animation: spin 900ms 120ms cubic-bezier(.22,.65,.3,1); }
+      @keyframes spin { to { transform: rotate(180deg); } }
+    }
+  </style>
+  <defs>
+    <pattern id="pads" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r="2.4" stroke="none" fill="#101014"/>
+    </pattern>
+    <pattern id="fins" width="9" height="12" patternUnits="userSpaceOnUse">
+      <path d="M3 0v12" stroke-width="4"/>
+    </pattern>
+    <path id="pipe" d="M-40 0H16c84 0 98-86 182-86h102"/>
+    <path id="blade" fill="#101014" stroke="none" d="M-19-44q-2-65 74-83-55 20-52 78Z"/>
+    <g id="sector">
+      <use href="#blade"/><use href="#blade" transform="rotate(10)"/>
+      <use href="#blade" transform="rotate(20)"/><use href="#blade" transform="rotate(30)"/>
+      <use href="#blade" transform="rotate(40)"/><use href="#blade" transform="rotate(50)"/>
+    </g>
+    <g id="screw" stroke-width="3">
+      <circle r="11"/><path d="m-4-4 8 8m0-8-8 8"/>
+    </g>
+    <g id="memory">
+      <rect width="76" height="43" rx="3" fill="#101014"/>
+      <path d="M10 11h27m-27 9h11" stroke="white" stroke-width="3"/>
+    </g>
+  </defs>
+  <path stroke="none" d="M0 0h960v540H0Z"/>
+  <!-- Three parallel heat pipes behind the chip package. -->
+  <g transform="translate(365 259)" fill="none">
+    <g stroke-width="32">
+      <use href="#pipe" y="-48"/><use href="#pipe"/><use href="#pipe" y="48"/>
+    </g>
+    <g stroke="white" stroke-width="24">
+      <use href="#pipe" y="-48"/><use href="#pipe"/><use href="#pipe" y="48"/>
+    </g>
+    <g stroke-width="2">
+      <use href="#pipe" y="-40"/><use href="#pipe" y="8"/><use href="#pipe" y="56"/>
+    </g>
+  </g>
+  <g transform="translate(226 270)">
+    <path d="M-145-162h276l19 19v289l-19 19h-260l-18-18v-290Z"/>
+    <path fill="url(#pads)" stroke="none" d="M-136-151h270v303h-270Z"/>
+    <use href="#memory" x="-83" y="-145"/><use href="#memory" x="7" y="-145"/>
+    <use href="#memory" x="-83" y="102"/><use href="#memory" x="7" y="102"/>
+    <rect x="-104" y="-90" width="208" height="180" rx="5"/>
+    <rect x="-92" y="-78" width="184" height="156" rx="4" fill="#101014"/>
+    <path stroke="white" stroke-width="3" fill="none" d="M-74-39v-20h20M74 39v20H54"/>
+    <text y="13" text-anchor="middle" font-family="monospace" font-size="41" font-weight="bold" stroke="none">AD107</text>
+    <use href="#screw" x="-122" y="-137"/><use href="#screw" x="124" y="-137"/>
+    <use href="#screw" x="-122" y="137"/><use href="#screw" x="124" y="137"/>
+  </g>
+  <g transform="translate(696 265)">
+    <path d="M-160-158h295l40 40V90l-79 79h-199l-57-57Z"/>
+    <path fill="url(#fins)" d="M-135-192h243v34h-243Z"/>
+    <circle cy="3" r="151"/>
+    <circle cy="3" r="143" stroke-width="2"/>
+    <g transform="translate(0 3)">
+      <g id="rotor">
+        <use href="#sector"/><use href="#sector" transform="rotate(60)"/>
+        <use href="#sector" transform="rotate(120)"/><use href="#sector" transform="rotate(180)"/>
+        <use href="#sector" transform="rotate(240)"/><use href="#sector" transform="rotate(300)"/>
+      </g>
+      <circle r="51" stroke-width="7"/><circle r="36" fill="#101014"/>
+      <circle r="12"/>
+    </g>
+    <use href="#screw" x="-135" y="-133"/><use href="#screw" x="134" y="-117"/>
+    <use href="#screw" x="-107" y="122"/><use href="#screw" x="129" y="97"/>
+  </g>
+</svg>

@@ -63,6 +63,36 @@
   }
 }
 
+.workspace-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  .workspace-scroll:not(:hover):not(:focus-within) {
+    scrollbar-color: transparent transparent;
+  }
+}
+
+.workspace-disclosure > :last-child {
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+
+.workspace-disclosure[open]:not(:has(> [inert])) > summary > :last-child {
+  rotate: 90deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-disclosure[open] figure {
+    animation: preview-in 250ms ease-out;
+  }
+}
+
+@keyframes preview-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
 .mono-data {
   font-family: var(--font-mono);
   font-size: 0.78125rem;

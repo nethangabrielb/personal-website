@@ -30,6 +30,7 @@ const work = defineCollection({
   loader: glob({ base: "./src/content/work", pattern: "**/*.mdx" }),
   schema: z.object({
     featuredOrder: z.number().int().positive().optional(),
+    category: z.enum(["Open source", "Systems & AI", "Applications"]).default("Applications"),
     draft: z.boolean().default(false),
     title: z.string(),
     year: z.string(),
@@ -43,6 +44,7 @@ const work = defineCollection({
     problem: z.string(),
     primaryImage: screenshotSchema.optional(),
     benchmark: z.object({
+      illustration: screenshotSchema.pick({ src: true, width: true, height: true, alt: true }),
       model: z.string(), hardware: z.string(), host: z.string(),
       context: z.string(), structured: z.number(), conversation: z.number(),
     }).optional(),

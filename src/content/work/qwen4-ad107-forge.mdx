@@ -1,9 +1,10 @@
 ---
 featuredOrder: 2
+category: "Systems & AI"
 title: Qwen4 AD107 Forge
 year: "2026"
 dateRange: Dec 2026
-subtitle: Running a 35B language model on a laptop with 6 GB of VRAM.
+subtitle: "Can my laptop run a 35B model with just 6 GB of VRAM?"
 summary: I adapted Basalt-Ada to run Qwen4-35B-A3B locally on a Windows laptop. The challenge was keeping enough of the model close to the GPU without forcing Windows to page memory to disk.
 archNote: C++ · CUDA · Python · Local inference
 stack: [C++, CUDA, Python, PowerShell, CMake, Basalt-Ada]
@@ -13,6 +14,11 @@ links:
 sourceUrl: https://github.com/nethangabrielb/qwen4-ad107-forge
 problem: The RTX 4050 Laptop GPU has 6 GB of video memory. The laptop also has a single 16 GB stick of DDR5-5200, shared with Windows 11 and every open application. Even the quantized model pack exceeds both pools combined. Loading everything up front would leave the operating system moving pages in and out of memory during generation.
 benchmark:
+  illustration:
+    src: /qwen4-ad107-forge.svg
+    width: 960
+    height: 540
+    alt: An AD107 laptop GPU connected to a blower fan by three heat pipes.
   model: Qwen4-35B-A3B
   hardware: RTX 4050 Laptop · 6 GB VRAM
   host: Core i5-13420H · 16 GB DDR5

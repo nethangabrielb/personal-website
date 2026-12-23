@@ -28,7 +28,7 @@ export const SITE = {
   resumeUrl: "/bagasbas-resume.pdf",
   defaultTitle: "Nethan Bagasbas — Full-Stack Developer",
   defaultDescription:
-    "Full-stack developer based in Cagayan de Oro, Philippines, building web applications, developer tools, and local AI inference projects.",
+    "Full-stack developer based in the Philippines, building web applications, developer tools, and local AI inference projects.",
   ogImage: "/portfolio-social.png",
 } as const;
 

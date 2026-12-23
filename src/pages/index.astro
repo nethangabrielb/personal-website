@@ -1,205 +1,238 @@
 ---
 import Arrow from "@/components/Arrow";
+import GpuConstellation from "@/components/GpuConstellation.astro";
 import NoteList from "@/components/NoteList.astro";
-import WorkShowcase, { type ShowcaseProject } from "@/components/WorkShowcase";
+import WorkShowcase from "@/components/WorkShowcase";
 import { publishedNotes } from "@/data/notes";
-import { projectLinks, publishedWork } from "@/data/projects";
-import { EDUCATION, EXPERIENCE, SITE } from "@/data/site";
+import { projectDirectory } from "@/data/projects";
+import { ABOUT, EDUCATION, EXPERIENCE, SITE } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
-const [work, notes, blog] = await Promise.all([publishedWork(), publishedNotes(), publishedNotes("blog")]);
-const projects = work
-  .filter(({ data }) => data.featuredOrder !== undefined)
-  .sort((a, b) => (a.data.featuredOrder ?? 0) - (b.data.featuredOrder ?? 0));
-
-const showcaseProjects: ShowcaseProject[] = projects.map((entry) => ({
-  slug: entry.id,
-  title: entry.data.title,
-  year: entry.data.year,
-  subtitle: entry.data.subtitle,
-  archNote: entry.data.archNote,
-  links: projectLinks(entry.data),
-  primaryImage: entry.data.primaryImage,
-  benchmark: entry.data.benchmark,
-}));
+const [projects, notes, blog] = await Promise.all([
+  projectDirectory(), publishedNotes(), publishedNotes("blog"),
+]);
 ---
 
-<BaseLayout
-  title={SITE.defaultTitle}
-  description={SITE.defaultDescription}
-  canonicalPath="/"
->
-  <div class="w-full max-w-[1080px] mx-auto px-6 sm:px-10">
-    <!-- Compact Deadpan Intro -->
-    <section class="pt-10 pb-10 sm:pt-14 sm:pb-12">
-      <h1 class="m-0 text-[1.5rem] sm:text-[1.625rem] font-medium leading-[1.2] tracking-[-0.025em] text-ink">
-        {SITE.name}
-      </h1>
+<BaseLayout workspace title={SITE.defaultTitle} description={SITE.defaultDescription} canonicalPath="/">
+  <div class="mx-auto w-full max-w-[1600px] px-6 sm:px-10 md:grid md:h-full md:grid-cols-[43%_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] md:px-0 lg:grid-cols-[31%_36%_33%]">
+    <div aria-label="Profile" role="region" tabindex="0" class="workspace-scroll min-w-0 md:overflow-y-auto md:px-7 xl:px-10">
+      <section class="py-10 md:py-8 xl:py-10">
+        <p class="group mb-3 flex w-fit items-center gap-2 text-[0.84375rem] text-ink-secondary">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"
+            class="text-ink motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:rotate-12 motion-safe:group-hover:scale-110">
+            <path d="M8 2Q9 10 15 11Q9 12 8 20Q7 12 1 11Q7 10 8 2Z" />
+            <path d="M16 0Q16.5 3.5 20 4Q16.5 4.5 16 8Q15.5 4.5 12 4Q15.5 3.5 16 0Z" />
+          </svg>
+          Still reaching for the stars.
+        </p>
+        <h1 class="m-0 text-[1.5rem] sm:text-[1.625rem] font-medium leading-[1.2] tracking-[-0.025em] text-ink">
+          {SITE.name}
+        </h1>
+        <p class="mt-3 max-w-[62ch] text-[0.96875rem] leading-[1.6] text-pretty text-ink-secondary sm:text-base">
+          I’m a full-stack developer based in the Philippines. I build education
+          software at <span class="text-ink">Inventra Inc.</span>
+        </p>
+        <p class="mt-3 max-w-[62ch] text-[0.96875rem] leading-[1.6] text-pretty text-ink-secondary sm:text-base">
+          I want to make my mark by building open-source tools that developers around
+          the world reach for every day.
+        </p>
 
-      <p class="mt-2.5 mb-0 max-w-[62ch] text-[0.96875rem] sm:text-[1rem] leading-[1.6] text-ink-secondary text-pretty">
-        I’m a full-stack developer at <span class="text-ink">Inventra Inc.</span>, based in
-        Cagayan de Oro, Philippines. I build web applications and developer tools,
-        and spend my spare time figuring out how much performance I can squeeze
-        out of limited hardware.
-      </p>
+        <GpuConstellation />
 
-      <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.84375rem]">
-        <button
-          type="button"
-          data-copy-email={SITE.email}
-          class="inline-flex cursor-pointer items-center gap-2 rounded-[4px] bg-ink px-3 py-1.5 font-medium text-bg transition-[opacity,transform] duration-150 ease-out hover:opacity-85 active:scale-[0.96] motion-reduce:active:scale-100"
-          style="-webkit-tap-highlight-color: transparent;"
-        >
-          <span
-            class="relative inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
-            aria-hidden="true"
+        <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-[0.84375rem]">
+          <div class="w-full">
+            <button
+              type="button"
+              data-copy-email={SITE.email}
+              class="inline-flex cursor-pointer items-center gap-2 rounded-[4px] bg-ink px-3 py-1.5 font-medium text-bg transition-[opacity,transform] duration-150 ease-out hover:opacity-85 active:scale-[0.96] motion-reduce:active:scale-100"
+              style="-webkit-tap-highlight-color: transparent;"
+            >
+              <span
+                class="relative inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
+                aria-hidden="true"
+              >
+                <svg
+                  data-copy-icon
+                  class="absolute h-3.5 w-3.5 transition-[opacity,transform] duration-200 ease-out"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <svg
+                  data-check-icon
+                  class="absolute h-3.5 w-3.5 opacity-0 scale-75 transition-[opacity,transform] duration-200 ease-out"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </span>
+              <span data-copy-label>{SITE.email}</span>
+            </button>
+          </div>
+
+          <a
+            href={SITE.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-link"
           >
-            <svg
-              data-copy-icon
-              class="absolute h-3.5 w-3.5 transition-[opacity,transform] duration-200 ease-out"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
-            <svg
-              data-check-icon
-              class="absolute h-3.5 w-3.5 opacity-0 scale-75 transition-[opacity,transform] duration-200 ease-out"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-          </span>
-          <span data-copy-label>{SITE.email}</span>
-        </button>
-
-        <a
-          href={SITE.githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-link"
-        >
-          GitHub
-        </a>
-        <a
-          href={SITE.linkedinUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-link"
-        >
-          LinkedIn
-        </a>
-        <a
-          href={SITE.resumeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-link"
-        >
-          Resume
-        </a>
-      </div>
-    </section>
-
-    <!-- Selected work -->
-    <section id="work" class="border-t border-border py-10 sm:py-12">
-      <h2 class="m-0 mb-4 text-[0.875rem] font-medium text-ink">
-        Selected work
-      </h2>
-      <WorkShowcase client:load projects={showcaseProjects} />
-      <a class="inline-link mt-6 inline-block text-sm" href="/work/">View all projects <Arrow /></a>
-    </section>
-
-    {notes.length > 0 && (
-      <section class="border-t border-border py-12 sm:py-16 grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
-        <h2 class="text-sm font-medium"><a class="quiet-link" href="/notes/">Engineering notes</a></h2>
-        <NoteList notes={notes.slice(0, 3)} />
+            GitHub
+          </a>
+          <a
+            href={SITE.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-link"
+          >
+            LinkedIn
+          </a>
+          <a
+            href={SITE.resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-link"
+          >
+            Resume
+          </a>
+        </div>
       </section>
-    )}
 
-    {blog.length > 0 && (
-      <section class="border-t border-border py-12 sm:py-16 grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
-        <h2 class="text-sm font-medium"><a class="quiet-link" href="/blog/">Blog</a></h2>
-        <NoteList notes={blog.slice(0, 3)} />
-      </section>
-    )}
+      {notes.length > 0 && (
+        <section class="grid gap-5 border-t border-border py-8">
+          <h2 class="text-xl font-semibold tracking-tight"><a class="decoration-border-strong underline-offset-4 hover:underline" href="/notes/">Engineering notes</a></h2>
+          <NoteList notes={notes.slice(0, 3)} />
+        </section>
+      )}
 
-    <!-- Experience -->
-    <section class="border-t border-border py-12 sm:py-16 grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
-      <div class="lg:sticky lg:top-10 self-start">
-        <h2 class="m-0 text-[0.875rem] font-medium text-ink">Experience</h2>
-      </div>
+      {blog.length > 0 && (
+        <section class="grid gap-5 border-t border-border py-8">
+          <h2 class="text-xl font-semibold tracking-tight"><a class="decoration-border-strong underline-offset-4 hover:underline" href="/blog/">Blog</a></h2>
+          <NoteList notes={blog.slice(0, 3)} />
+        </section>
+      )}
 
-      <div class="min-w-0 divide-y divide-border">
-        {
-          EXPERIENCE.map((item) => (
-            <div class="py-6 first:pt-0 last:pb-0">
-              <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                <h3 class="m-0 text-[0.96875rem] font-medium text-ink">
-                  {item.role}
-                  {item.company ? (
-                    <span class="font-normal text-ink-secondary">
-                      {" "}
-                      &mdash; {item.company}
-                    </span>
-                  ) : null}
-                </h3>
-                <span class="mono-data shrink-0 text-ink-muted">
-                  {item.period}
-                </span>
+      <section class="border-t border-border py-8">
+        <h2 class="mb-5 text-xl font-semibold tracking-tight">Education</h2>
+
+        <div class="min-w-0 space-y-6">
+          {
+            EDUCATION.map((item) => (
+              <div>
+                <div class="flex flex-col gap-1">
+                  <h3 class="m-0 text-[0.96875rem] font-medium text-ink">
+                    {item.title}
+                    {item.institution ? (
+                      <span class="font-normal text-ink-secondary">
+                        {" "}
+                        &mdash; {item.institution}
+                      </span>
+                    ) : null}
+                  </h3>
+                  <span class="mono-data shrink-0 text-ink-muted">
+                    {item.period}
+                  </span>
+                </div>
+                <p class="mt-2.5 mb-0 max-w-[64ch] text-[0.9375rem] leading-[1.6] text-ink-secondary text-pretty">
+                  {item.description}
+                </p>
               </div>
-              <p class="mt-0.5 mb-0 text-[0.84375rem] text-ink-muted">
-                {item.location}
-              </p>
-              <p class="mt-2.5 mb-0 max-w-[64ch] text-[0.9375rem] leading-[1.6] text-ink-secondary text-pretty">
+            ))
+          }
+        </div>
+      </section>
+    </div>
+
+    <div class="workspace-scroll min-w-0 md:overflow-y-auto md:border-l md:border-border lg:contents">
+      <section id="work" aria-label="Work" class="workspace-scroll min-w-0 border-t border-border py-8 md:border-t-0 md:px-7 lg:overflow-y-auto lg:border-l xl:p-10">
+        <WorkShowcase client:load projects={projects} />
+      </section>
+
+      <section aria-label="Background" class="workspace-scroll min-w-0 border-t border-border py-8 md:mx-7 lg:mx-0 lg:overflow-y-auto lg:border-l lg:border-t-0 lg:px-7 xl:p-10">
+        <h2 class="mb-2 text-xl font-semibold tracking-tight">Experience</h2>
+        {EXPERIENCE.map((item) => (
+          <details class="workspace-disclosure group">
+            <summary class="flex cursor-pointer list-none items-center gap-3 -mx-2 px-2 py-4 transition-colors hover:bg-surface [&::-webkit-details-marker]:hidden">
+              <span class="flex min-w-0 flex-1 flex-col gap-1">
+                <span class="font-medium leading-[1.35] tracking-[-0.015em]">{item.company ?? item.role}</span>
+                {item.company && <span class="text-[0.84375rem] text-ink-secondary">{item.role}</span>}
+                <span class="flex flex-wrap items-baseline gap-x-3 text-ink-muted">
+                  <span class="mono-data">{item.period}</span>
+                  <span class="text-[0.84375rem]">{item.location}</span>
+                </span>
+              </span>
+              <span class="text-ink-secondary transition-transform duration-[220ms] ease-out"><Arrow /></span>
+            </summary>
+            <div>
+              <p class="max-w-[64ch] pb-5 text-[0.9375rem] leading-[1.6] text-pretty text-ink-secondary">
                 {item.description}
               </p>
             </div>
-          ))
-        }
-      </div>
-    </section>
+          </details>
+        ))}
 
-    <!-- Education -->
-    <section class="border-t border-border pt-12 sm:pt-16 grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
-      <div class="lg:sticky lg:top-10 self-start">
-        <h2 class="m-0 text-[0.875rem] font-medium text-ink">Education</h2>
-      </div>
-
-      <div class="min-w-0 divide-y divide-border">
-        {
-          EDUCATION.map((item) => (
-            <div class="py-6 first:pt-0 last:pb-0">
-              <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                <h3 class="m-0 text-[0.96875rem] font-medium text-ink">
-                  {item.title}
-                  {item.institution ? (
-                    <span class="font-normal text-ink-secondary">
-                      {" "}
-                      &mdash; {item.institution}
-                    </span>
-                  ) : null}
-                </h3>
-                <span class="mono-data shrink-0 text-ink-muted">
-                  {item.period}
-                </span>
+        <section class="mt-4 border-t border-border pt-8">
+          <h2 class="mb-5 text-xl font-semibold tracking-tight">Technical background</h2>
+          <dl class="space-y-4 text-[0.9375rem]">
+            {ABOUT.stack.map(({ category, items }) => (
+              <div>
+                <dt class="font-medium">{category}</dt>
+                <dd class="text-ink-secondary">{items}</dd>
               </div>
-              <p class="mt-2.5 mb-0 max-w-[64ch] text-[0.9375rem] leading-[1.6] text-ink-secondary text-pretty">
-                {item.description}
-              </p>
-            </div>
-          ))
-        }
-      </div>
-    </section>
+            ))}
+          </dl>
+        </section>
+      </section>
+    </div>
   </div>
 </BaseLayout>
+
+<script>
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function toggleDisclosure(event: MouseEvent) {
+    if (event.defaultPrevented || reducedMotion.matches) return;
+    const summary = event.currentTarget as HTMLElement;
+    const details = summary.parentElement as HTMLDetailsElement;
+    const panel = summary.nextElementSibling as HTMLElement;
+    event.preventDefault();
+
+    // Keep the native panel rendered until the closing animation finishes.
+    // An interrupted toggle starts at the current height, not an endpoint.
+    const closing = details.open && !panel.inert;
+    const height = details.open ? panel.getBoundingClientRect().height : 0;
+    const opacity = details.open ? getComputedStyle(panel).opacity : "0";
+    panel.getAnimations().forEach((animation) => animation.cancel());
+    details.open = true;
+    panel.inert = closing;
+    const motion = panel.animate([
+      { height: height + "px", opacity },
+      { height: closing ? "0px" : panel.scrollHeight + "px", opacity: closing ? 0 : 1 },
+    ], { duration: closing ? 200 : 280, easing: "cubic-bezier(.23, 1, .32, 1)" });
+
+    motion.onfinish = () => {
+      if (closing) {
+        details.open = false;
+        panel.inert = false;
+      } else if (details.matches(":focus-within, :hover") && details.closest("#work")) {
+        details.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    };
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>(".workspace-disclosure > summary").forEach((summary) => {
+      summary.addEventListener("click", toggleDisclosure);
+    });
+  });
+</script>

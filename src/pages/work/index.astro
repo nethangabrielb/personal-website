@@ -1,16 +1,10 @@
 ---
-import { additionalWork, projectLinks, publishedWork } from "@/data/projects";
+import { projectDirectory } from "@/data/projects";
 import { SITE } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
-const projects = [
-  ...(await publishedWork()).map(({ id, data }) => ({
-    ...data, path: `/work/${id}/`, resources: projectLinks(data),
-  })),
-  ...additionalWork.map((item) => ({
-    ...item, path: null, resources: [{ label: "Source", href: item.sourceUrl }],
-  })),
-].sort((a, b) => parseInt(b.year) - parseInt(a.year) || a.title.localeCompare(b.title));
+const projects = (await projectDirectory()).sort((a, b) =>
+  parseInt(b.year) - parseInt(a.year) || a.title.localeCompare(b.title));
 ---
 <BaseLayout kind="CollectionPage" title={`Software projects and case studies — ${SITE.name}`}
   description="Explore Nethan Bagasbas’s software projects, from Git dependency analysis and local AI inference to full-stack web applications. Includes source code and case studies."
@@ -25,7 +19,7 @@ const projects = [
             <h2 class="font-medium">{item.path ? <a class="primary-link" href={item.path}>{item.title}</a> : item.title}</h2>
             <p class="mt-1 max-w-[64ch] text-[0.9375rem] text-ink-secondary">{item.subtitle}</p>
             <div class="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-[0.84375rem]">
-              {item.resources.map(({ label, href }) => <a class="quiet-link" href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}
+              {item.links.map(({ label, href }) => <a class="quiet-link" href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}
             </div>
           </div>
         </li>

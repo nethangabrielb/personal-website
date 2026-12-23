@@ -1,140 +1,98 @@
-import type { CollectionEntry } from "astro:content";
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import Arrow from "@/components/Arrow";
-import Benchmark from "@/components/Benchmark";
-
-export type ShowcaseProject = Pick<CollectionEntry<"work">["data"],
-  "title" | "year" | "subtitle" | "archNote" | "links" | "primaryImage" | "benchmark"
-> & { slug: string };
+import type { ShowcaseProject } from "@/data/projects";
 
 function Details({ project }: { project: ShowcaseProject }) {
+  const { path, note, links, primaryImage: image, benchmark } = project;
+  const preview = (
+    <img src={image.src} srcSet={image.srcSet}
+      sizes={image.srcSet ? "(min-width: 1600px) 452px, (min-width: 1024px) calc(36vw - 84px), (min-width: 768px) calc(57vw - 84px), 90vw" : undefined}
+      width={image.width} height={image.height} alt={image.alt}
+      loading="lazy" decoding="async" className="block h-auto w-full" />
+  );
   return (
     <>
-      <p className="mt-2 text-[0.84375rem] leading-[1.45] text-ink-secondary lg:mt-0">{project.archNote}</p>
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[0.84375rem]">
-        <a href={`/work/${project.slug}/`} className="primary-link">Read case study <Arrow /></a>
-        {project.links.map(({ label, href }) => (
-          <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="quiet-link">{label}</a>
+      <p className="text-[0.84375rem] leading-[1.5] text-ink-secondary">{project.archNote}</p>
+      <figure className="my-5 rounded-[6px] border border-border bg-surface p-3.5 xl:p-5">
+        <div className="overflow-hidden rounded-[4px] border border-border-strong bg-bg shadow-[0_4px_20px_-8px_rgba(9,9,11,0.12)]">
+          {path ? (
+            <a href={path} aria-label={`Read ${project.title} case study`} className="block focus-visible:-outline-offset-2">
+              {preview}
+            </a>
+          ) : preview}
+        </div>
+        {benchmark && (
+          <figcaption className="mt-3 text-[0.84375rem] leading-[1.55] text-ink-secondary">
+            {benchmark.model} · {benchmark.context} context · {benchmark.hardware}<br />
+            {benchmark.structured} tok/s peak structured decoding · {benchmark.conversation} tok/s in conversation
+          </figcaption>
+        )}
+      </figure>
+      <p className="max-w-[62ch] text-pretty leading-[1.6] text-ink-secondary">{project.summary}</p>
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.84375rem]">
+        {path && <a href={path} className="primary-link">Read case study <Arrow /></a>}
+        {note && <a href={note} className="primary-link">Engineering note <Arrow /></a>}
+        {links.map(({ label, href }) => (
+          <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="inline-link">{label}</a>
         ))}
       </div>
     </>
   );
 }
 
-function Preview({ project, eager }: { project: ShowcaseProject; eager: boolean }) {
-  const { primaryImage: image, benchmark } = project;
-  if (benchmark) return <Benchmark data={benchmark} />;
-  if (!image) return null;
-  return (
-    <img
-      src={image.src} srcSet={image.srcSet}
-      sizes="(min-width: 1024px) 570px, (min-width: 640px) calc(100vw - 122px), calc(100vw - 78px)"
-      width={image.width} height={image.height} alt={image.alt}
-      loading={eager ? "eager" : "lazy"} decoding={eager ? "sync" : "async"}
-      className="block h-auto w-full lg:h-full lg:object-contain"
-    />
-  );
-}
-
 export default function WorkShowcase({ projects }: { projects: ShowcaseProject[] }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const rowRefs = useRef<Array<HTMLAnchorElement | null>>([]);
-  const stageId = useId();
-  const active = projects[activeIndex];
+  const [expanded, setExpanded] = useState<string[]>([]);
+  const rowRefs = useRef<Array<HTMLElement | null>>([]);
 
-  // Restore only this history entry. A fresh visit always starts with the first project.
   useEffect(() => {
-    const restored = projects.findIndex(({ slug }) => slug === history.state?.selectedWork);
-    if (restored >= 0) setActiveIndex(restored);
-  }, [projects]);
+    if (history.state?.expandedWork) setExpanded(history.state.expandedWork);
+  }, []);
 
-  function select(index: number) {
-    setActiveIndex(index);
-    history.replaceState({ ...history.state, selectedWork: projects[index].slug }, "");
+  function togglePreview(slug: string, details: HTMLDetailsElement) {
+    if (expanded.includes(slug) === details.open) return;
+    const next = details.open ? [...expanded, slug] : expanded.filter((item) => item !== slug);
+    setExpanded(next);
+    history.replaceState({ ...history.state, expandedWork: next }, "");
   }
 
-  function handleKey(event: KeyboardEvent<HTMLAnchorElement>, index: number) {
+  function handleKey(event: KeyboardEvent<HTMLElement>, index: number) {
     let next: number;
     switch (event.key) {
       case "ArrowDown": next = (index + 1) % projects.length; break;
       case "ArrowUp": next = (index - 1 + projects.length) % projects.length; break;
       case "Home": next = 0; break;
       case "End": next = projects.length - 1; break;
-      case " ": event.preventDefault(); event.currentTarget.click(); return;
       default: return;
     }
     event.preventDefault();
     rowRefs.current[next]?.focus();
   }
 
-  if (!active) return null;
-  const frame = "block overflow-hidden rounded-[4px] border border-border-strong bg-bg shadow-[0_4px_20px_-8px_rgba(9,9,11,0.12)]";
-  return (
-    <>
-      <div className="hidden lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-10">
-        <ul className="divide-y divide-border border-y border-border" aria-label="Selected projects">
-          {projects.map((project, index) => {
-            const selected = index === activeIndex;
-            return (
-              <li key={project.slug}>
-                <a
-                  ref={(el) => { rowRefs.current[index] = el; }}
-                  href={`/work/${project.slug}/`}
-                  aria-current={selected ? "true" : undefined} aria-controls={stageId}
-                  onPointerEnter={(event) => { if (event.pointerType === "mouse") select(index); }}
-                  onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) select(index); }}
-                  onKeyDown={(event) => handleKey(event, index)}
-                  onClick={(event) => {
-                    if (!selected && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-                      event.preventDefault();
-                      select(index);
-                    }
-                  }}
-                  className={`group block border-l-2 py-4 pl-3.5 pr-3 transition-colors duration-150 ${selected ? "border-ink bg-surface-hover text-ink" : "border-transparent text-ink-secondary hover:bg-surface-hover/60"}`}
-                >
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span className="font-medium leading-[1.35] tracking-[-0.015em] group-hover:text-ink">
-                      {project.title} {selected && <span className="text-sm text-ink-muted"><Arrow /></span>}
-                    </span>
-                    <span className="mono-data shrink-0 text-ink-muted">{project.year}</span>
-                  </span>
-                  <span className="mt-1.5 block text-[0.84375rem] leading-[1.5] text-ink-secondary">{project.subtitle}</span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-        <div id={stageId} aria-live="polite" className="min-w-0 rounded-[6px] border border-border bg-surface p-6">
-          <a href={`/work/${active.slug}/`} tabIndex={-1} aria-label={`Read ${active.title} case study`} className={`${frame} relative aspect-video w-full`}>
-            {projects.map((project, index) => (
-              <div key={project.slug} aria-hidden={index !== activeIndex}
-                className={`absolute inset-0 transition-opacity duration-[180ms] ease-out motion-reduce:transition-none ${index === activeIndex ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-                <Preview project={project} eager={index === 0} />
-              </div>
-            ))}
-          </a>
-          <div className="mt-4 border-t border-border pt-3.5"><Details project={active} /></div>
+  return projects.map((project, index) => (
+    <div key={project.slug}>
+      {project.category !== projects[index - 1]?.category && (
+        <div className={`flex items-baseline justify-between gap-2 pb-2 ${index ? "mt-4 border-t border-border pt-8" : ""}`}>
+          <h2 className="text-xl font-semibold tracking-tight">{project.category}</h2>
+          {index === 0 && <a href="/work/" className="inline-link text-[0.84375rem]">All projects <Arrow /></a>}
         </div>
-      </div>
-      <div className="space-y-12 lg:hidden">
-        {projects.map((project, index) => (
-          <article key={project.slug}>
-            <a href={`/work/${project.slug}/`} aria-label={`Read ${project.title} case study`}
-              className="block rounded-[6px] border border-border bg-surface p-3.5 sm:p-5">
-              <div className={frame}><Preview project={project} eager={index === 0} /></div>
-            </a>
-            <div className="mt-4 flex items-baseline justify-between gap-4">
-              <h3 className="text-[1.0625rem] font-medium tracking-[-0.015em] text-ink">
-                <a href={`/work/${project.slug}/`} className="hover:opacity-80">{project.title}</a>
-              </h3>
-              <span className="mono-data shrink-0 text-ink-muted">{project.year}</span>
-            </div>
-            <p className="mt-1.5 text-[0.90625rem] leading-[1.55] text-pretty text-ink-secondary">{project.subtitle}</p>
-            <Details project={project} />
-          </article>
-        ))}
-      </div>
-    </>
-  );
+      )}
+      <details className="workspace-disclosure group scroll-my-4" open={expanded.includes(project.slug)}
+        onToggle={(event) => togglePreview(project.slug, event.currentTarget)}>
+        <summary className="flex cursor-pointer list-none items-center gap-3 -mx-2 px-2 py-3.5 transition-colors hover:bg-surface [&::-webkit-details-marker]:hidden"
+          ref={(el) => { rowRefs.current[index] = el; }}
+          onKeyDown={(event) => handleKey(event, index)}>
+          <span className="min-w-0 flex-1">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="font-medium leading-[1.35] tracking-[-0.015em] text-ink">{project.title}</span>
+          <span className="mono-data shrink-0 text-ink-muted">{project.year}</span>
+        </span>
+        <span className="mt-1 block text-[0.84375rem] leading-[1.5] text-ink-secondary">{project.subtitle}</span>
+          </span>
+          <span className="text-ink-secondary transition-transform duration-[220ms] ease-out"><Arrow /></span>
+        </summary>
+        <div><div className="pb-6"><Details project={project} /></div></div>
+      </details>
+    </div>
+  ));
 }
