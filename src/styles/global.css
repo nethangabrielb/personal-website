@@ -63,14 +63,44 @@
   }
 }
 
-.workspace-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
-
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
-  .workspace-scroll:not(:hover):not(:focus-within) {
-    scrollbar-color: transparent transparent;
+  .workspace-scroll {
+    --scroll-thumb: transparent;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+
+  .workspace-scroll:hover {
+    --scroll-thumb: var(--border);
+  }
+
+  .workspace-scroll:focus-visible,
+  .workspace-scroll:has(:focus-visible) {
+    --scroll-thumb: var(--border-strong);
+  }
+
+  @supports selector(::-webkit-scrollbar) {
+    .workspace-scroll {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+
+    .workspace-scroll::-webkit-scrollbar {
+      width: 10px;
+      background: transparent;
+    }
+
+    /* Keep a 10px drag target around the 2px indicator. */
+    .workspace-scroll::-webkit-scrollbar-thumb {
+      border: 4px solid transparent;
+      border-radius: 6px;
+      background: var(--scroll-thumb) padding-box;
+    }
+
+    .workspace-scroll::-webkit-scrollbar-thumb:hover {
+      border-width: 3px;
+      background-color: var(--border-strong);
+    }
   }
 }
 
