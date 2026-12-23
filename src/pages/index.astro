@@ -13,7 +13,7 @@ const [projects, notes, blog] = await Promise.all([
 ]);
 ---
 
-<BaseLayout workspace title={SITE.defaultTitle} description={SITE.defaultDescription} canonicalPath="/">
+<BaseLayout workspace kind="ProfilePage" headline={SITE.name} title={SITE.defaultTitle} description={SITE.defaultDescription} canonicalPath="/">
   <div class="mx-auto w-full max-w-[1600px] px-6 sm:px-10 md:grid md:h-full md:grid-cols-[43%_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] md:px-0 lg:grid-cols-[31%_36%_33%]">
     <div aria-label="Profile" role="region" tabindex="0" class="workspace-scroll min-w-0 md:overflow-y-auto md:px-7 xl:px-10">
       <section class="py-10 md:py-8 xl:py-10">

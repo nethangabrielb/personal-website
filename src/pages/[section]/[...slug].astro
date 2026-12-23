@@ -36,6 +36,7 @@ const minutes = Math.max(1, Math.ceil((entry?.body?.trim().split(/\s+/).length ?
 <BaseLayout title={`${entry?.data.seoTitle || title} — ${SITE.name}`} headline={title}
   canonicalPath={entry ? `/${section}/${entry.id}/` : `/${section}/`}
   kind={entry ? "Article" : "CollectionPage"} published={entry?.data.published}
+  noindex={section === "blog" && !articles.length}
   description={entry?.data.description ?? description}>
   <div class="mx-auto w-full max-w-[1080px] px-6 pt-10 sm:px-10 sm:pt-14">
     {!entry && <section class="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">

@@ -31,7 +31,7 @@ function Details({ project }: { project: ShowcaseProject }) {
       </figure>
       <p className="max-w-[62ch] text-pretty leading-[1.6] text-ink-secondary">{project.summary}</p>
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.84375rem]">
-        {path && <a href={path} className="primary-link">Read case study <Arrow /></a>}
+        {path && !project.linkFromArtwork && <a href={path} className="primary-link">Read case study <Arrow /></a>}
         {note && <a href={note} className="primary-link">Engineering note <Arrow /></a>}
         {links.map(({ label, href }) => (
           <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="inline-link">{label}</a>

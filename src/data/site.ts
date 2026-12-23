@@ -26,9 +26,9 @@ export const SITE = {
   githubUrl: "https://github.com/nethangabrielb",
   linkedinUrl: "https://www.linkedin.com/in/nethangabrielb",
   resumeUrl: "/bagasbas-resume.pdf",
-  defaultTitle: "Nethan Bagasbas — Full-Stack Developer",
+  defaultTitle: "Nethan Bagasbas — Full-Stack & Open-Source Developer",
   defaultDescription:
-    "Full-stack developer based in the Philippines, building web applications, developer tools, and local AI inference projects.",
+    "Full-stack developer based in the Philippines. I build web apps, open-source developer tools, and AI agent infrastructure, including pi-vctx and DiffRadius.",
   ogImage: "/portfolio-social.png",
 } as const;
 

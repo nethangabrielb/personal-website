@@ -1,0 +1,54 @@
+---
+featuredOrder: 2
+category: Open source
+title: Pi Orchestrate
+year: "2026"
+dateRange: "2026"
+subtitle: Why pay a reasoning model to make every edit?
+summary: I wanted to keep the model that understands the problem in charge of review, while letting a lower-cost model implement the change. Both work in the same Pi session.
+archNote: TypeScript · Pi · Multi-model delegation
+stack: [TypeScript, Pi, Multi-model delegation]
+languages: [TypeScript]
+sourceUrl: &repo https://github.com/nethangabrielb/pi-orchestrate
+links:
+  - { label: GitHub, href: *repo }
+  - { label: npm, href: https://www.npmjs.com/package/@nethangabrielb/pi-orchestrate }
+  - { label: Releases, href: https://github.com/nethangabrielb/pi-orchestrate/releases }
+linkFromArtwork: true
+problem: Once a model has traced a bug through its callers, it often knows exactly which edit and test are needed. Switching models by hand means reconstructing that investigation. Passing the entire conversation to a second model gives it a lot of irrelevant context and no clear stopping point.
+primaryImage:
+  src: /pi-orchestrate.svg
+  srcSet: /pi-orchestrate.svg
+  width: 960
+  height: 540
+  alt: The orchestrator hands the task to the executor, which sends the result back for review.
+  caption: One model plans and reviews the change. A second model edits and runs checks in the same working directory.
+gallery: []
+diagram:
+  ariaLabel: A single assignment from the parent Pi session through a child process and back to review
+  nodes:
+    - { id: plan, label: Orchestrator, lines: [Parent Pi, session], detail: The orchestrator inspects the code and asks about choices that would change the intended outcome., col: 0, row: 0 }
+    - { id: task, label: Assignment, lines: [execute_task], detail: Send a brief with the intended outcome and the evidence needed to verify it., col: 1, row: 0 }
+    - { id: worker, label: Executor, lines: [Child Pi, process], detail: The executor starts with the assignment instead of inheriting the entire chat history., col: 2, row: 0 }
+    - { id: files, label: Working tree, lines: [Edits and, checks], detail: The executor works in the same directory as the parent. The two processes share files., col: 2, row: 1 }
+    - { id: report, label: Report, lines: [Results and, blockers], detail: The executor reports what changed and which checks ran or remain blocked., col: 1, row: 1 }
+    - { id: review, label: Review, lines: [Diff review], detail: The parent checks the actual diff against the request before accepting the change or narrowing a follow-up., col: 0, row: 1 }
+  edges:
+    - { from: plan, to: task }
+    - { from: task, to: worker }
+    - { from: worker, to: files }
+    - { from: files, to: report }
+    - { from: report, to: review }
+---
+
+### Give the executor a bounded problem
+
+Consider a parser that accepts an empty field. Before delegating, the orchestrator checks whether callers depend on that behavior. Once the expected result is clear, the assignment can name the parser, the caller that needs coverage, the command to run, and the condition that should send the task back for a decision.
+
+### Share files without sharing the whole conversation
+
+Each assignment starts a fresh `pi --no-session` process. It reads the brief and works in the parent’s directory. Tasks run sequentially, so a later task can see earlier edits without a merge step. The allowed paths in the brief are instructions, not a sandbox. The child inherits the environment and can access the same files as the parent.
+
+### Review the actual diff
+
+The executor’s report tells the orchestrator where to look. It does not prove that a change worked. The parent can compare the diff and test output with the original request and decide whether another assignment is justified. I wrote about a related problem in [stopping autonomous code review loops](/notes/stopping-ai-review-loops/).

@@ -18,13 +18,15 @@ interface Props {
   published?: string;
   workspace?: boolean;
   image?: { src: string; alt: string; width: number; height: number };
+  noindex?: boolean;
+  software?: { name: string; repository: string; languages: string[]; topics: string[] };
 }
 
 const {
   title = SITE.defaultTitle,
   description = SITE.defaultDescription,
   canonicalPath = Astro.url.pathname,
-  workspace = false,
+  workspace = false, noindex = canonicalPath === "/404", software,
   kind = "WebPage", headline = title, published,
   image = { src: SITE.ogImage, width: 1200, height: 630, alt: `${SITE.name}, full-stack developer. Web applications, developer tools, and local AI inference.` },
 } = Astro.props;
@@ -38,6 +40,10 @@ const person = {
   alternateName: SITE.fullName, url: `${SITE.siteUrl}/`,
   sameAs: [SITE.githubUrl, SITE.linkedinUrl], jobTitle: "Junior Web Developer",
   worksFor: { "@type": "Organization", name: "Inventra Inc." },
+  ...(kind === "ProfilePage" && {
+    homeLocation: { "@type": "Country", name: "Philippines" },
+    knowsAbout: ["Full-stack web development", "Open-source software", "AI coding agents", "Local language model inference"],
+  }),
 };
 const structuredData = {
   "@context": "https://schema.org",
@@ -51,6 +57,15 @@ const structuredData = {
   },
   ...(kind === "ProfilePage" ? { mainEntity: person } : { author: person }),
   ...(kind === "Article" && { headline, datePublished: published }),
+  ...(software && {
+    mainEntity: {
+      "@type": "SoftwareSourceCode", "@id": `${canonicalUrl}#software`,
+      name: software.name, description, image: ogImageUrl,
+      codeRepository: software.repository, programmingLanguage: software.languages,
+      keywords: software.topics, author: { "@id": person["@id"] },
+      mainEntityOfPage: { "@id": `${canonicalUrl}#page` },
+    },
+  }),
 };
 const isAbout = Astro.url.pathname === "/about" || Astro.url.pathname === "/about/";
 const isWork = Astro.url.pathname.startsWith("/work");
@@ -64,8 +79,8 @@ const isWork = Astro.url.pathname.startsWith("/work");
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={SITE.fullName} />
-    <meta name="robots" content={canonicalPath === "/404" ? "noindex" : "index, follow, max-image-preview:large"} />
-    {canonicalPath !== "/404" && <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")} />}
+    <meta name="robots" content={noindex ? "noindex" : "index, follow, max-image-preview:large"} />
+    {!noindex && <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")} />}
     <meta name="theme-color" content="#FFFFFF" />
     <link rel="alternate" type="application/rss+xml" title="Blog and engineering notes" href="/rss.xml" />
     <link rel="canonical" href={canonicalUrl} />

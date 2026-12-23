@@ -16,7 +16,7 @@ const projects = (await projectDirectory()).sort((a, b) =>
         <li class="grid gap-2 py-6 sm:grid-cols-[160px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)] sm:gap-10">
           <span class="mono-data text-ink-muted">{item.year}</span>
           <div>
-            <h2 class="font-medium">{item.path ? <a class="primary-link" href={item.path}>{item.title}</a> : item.title}</h2>
+            <h2 class="font-medium">{item.path ? <a class:list={{ "primary-link": !item.linkFromArtwork }} href={item.path}>{item.title}</a> : item.title}</h2>
             <p class="mt-1 max-w-[64ch] text-[0.9375rem] text-ink-secondary">{item.subtitle}</p>
             <div class="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-[0.84375rem]">
               {item.links.map(({ label, href }) => <a class="quiet-link" href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}

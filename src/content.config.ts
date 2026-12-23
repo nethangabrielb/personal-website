@@ -31,6 +31,9 @@ const work = defineCollection({
   schema: z.object({
     featuredOrder: z.number().int().positive().optional(),
     category: z.enum(["Open source", "Systems & AI", "Applications"]).default("Applications"),
+    languages: z.array(z.string()).min(1),
+    linkFromArtwork: z.boolean().default(false),
+    note: z.string().startsWith("/notes/").optional(),
     draft: z.boolean().default(false),
     title: z.string(),
     year: z.string(),

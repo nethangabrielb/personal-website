@@ -18,6 +18,10 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const { data } = entry;
+const socialImage = {
+  src: `/social/${entry.id}.jpg`, width: 1200, height: 630,
+  alt: `${data.title} — ${data.archNote}`,
+};
 const section = "mt-14 sm:mt-18 border-t border-border pt-12 sm:pt-14";
 const ledger = "grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10";
 ---
@@ -27,7 +31,8 @@ const ledger = "grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap
   canonicalPath={`/work/${entry.id}/`}
   kind="CreativeWork"
   headline={data.title}
-  image={data.primaryImage}
+  software={{ name: data.title, repository: data.sourceUrl, languages: data.languages, topics: data.stack }}
+  image={socialImage}
 >
   <article class="w-full max-w-[1080px] mx-auto px-6 sm:px-10">
     <header class="pt-10 pb-10 sm:pt-14 sm:pb-12">

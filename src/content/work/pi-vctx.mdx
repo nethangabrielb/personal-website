@@ -1,0 +1,55 @@
+---
+featuredOrder: 1
+category: Open source
+title: pi-vctx
+year: "2026"
+dateRange: "2026"
+subtitle: What if coding agents had virtual memory?
+summary: When a coding agent runs low on context, pi-vctx replaces older tool output with short references. The agent can retrieve the original output when it needs it again.
+archNote: TypeScript · Pi · OMP · Prompt caching
+stack: [TypeScript, Pi, OMP, Prompt caching]
+languages: [TypeScript]
+sourceUrl: &repo https://github.com/nethangabrielb/pi-vctx
+links:
+  - { label: GitHub, href: *repo }
+  - { label: npm, href: https://www.npmjs.com/package/pi-vctx }
+  - { label: Releases, href: https://github.com/nethangabrielb/pi-vctx/releases }
+linkFromArtwork: true
+note: /notes/cache-safe-virtual-context/
+problem: A coding agent may need just one line from a build log a hundred turns after it ran the build. Keeping the entire log in every request wastes context. Replacing it with a summary can discard that line. Moving it out of the prompt too early can also invalidate a useful cached prefix.
+primaryImage:
+  src: /pi-vctx-640.webp
+  srcSet: /pi-vctx-640.webp 640w, /pi-vctx-1280.webp 1280w
+  width: 640
+  height: 360
+  alt: "pi-vctx benchmarks: 99.1% peak warm cache hit rate across six replays, 39.5% lower billed token cost in the 10× replay, 43% less wall time with GLM-5.3 Flash, and no LLM compaction pauses."
+  caption: Results from session replays. The warm cache hit rate is a peak, not an average or a guarantee for other providers.
+gallery: []
+diagram:
+  ariaLabel: How a coding agent moves older tool output to disk and reads it back
+  nodes:
+    - { id: session, label: Session, lines: [Pi or OMP, session], detail: The host supplies the model context budget and the conversation before the next request., col: 0, row: 0 }
+    - { id: select, label: Selection, lines: [Cold tool, results], detail: Keep recent turns and pinned results in the prompt. Older eligible results become candidates for folding., col: 1, row: 0 }
+    - { id: gate, label: Flush decision, lines: [Cache cost, and budget], detail: Group changes to the prompt so a small saving does not repeatedly invalidate a long cached prefix., col: 2, row: 0 }
+    - { id: store, label: Storage, lines: [Session, storage], detail: Save the eligible output on disk before substituting a reference in the prompt., col: 2, row: 1 }
+    - { id: handle, label: Reference, lines: [Compact, reference], detail: The model sees a short description and a reference ID instead of the full tool result., col: 1, row: 1 }
+    - { id: read, label: Recovery, lines: [read_ref], detail: Retrieve a specific line range from the stored output and protect the requested artifact from immediate eviction., col: 0, row: 1 }
+  edges:
+    - { from: session, to: select }
+    - { from: select, to: gate }
+    - { from: gate, to: store }
+    - { from: store, to: handle }
+    - { from: handle, to: read }
+---
+
+### Keep the evidence available
+
+I wanted the agent to be able to change its mind about what matters. A file listing that looks unimportant during planning might explain a failing import later. When pi-vctx folds an eligible result, it keeps a copy on disk and leaves a reference in the conversation. The agent can ask `read_ref` for the relevant lines instead of rerunning the command against a working tree that may have changed.
+
+### Treat a cache miss as part of the cost
+
+A shorter prompt can cost more than a longer one if the longer prompt is mostly cached. Editing an early tool result changes the prefix that subsequent requests share. I group those edits into batches and weigh the cost of rebuilding the cache against the savings on later turns. A local model with a fixed memory budget needs a different trigger: how close the session is to its context limit.
+
+### Separate replay estimates from live usage
+
+A replay lets me compare policies against the same sequence of tool calls. It cannot tell me which tokens a provider actually served from cache in a live session. For that, pi-vctx records the usage the provider reports. The [engineering note on cache-safe virtual context](/notes/cache-safe-virtual-context/) walks through a session and the trade-offs behind the measurements.
