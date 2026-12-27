@@ -1,0 +1,11 @@
+---
+import ArchWindow from "@/components/ArchWindow";
+
+interface Props { title: string; slug?: string; class?: string }
+const { title, slug, class: className } = Astro.props;
+---
+<header class:list={["mx-auto flex w-full max-w-[52rem] flex-col items-center px-6 pt-10 text-center sm:px-10 sm:pt-14", className]}>
+  {slug && <div class="window is-lit mb-7 w-28 sm:w-32"><ArchWindow slug={slug} /></div>}
+  <h1 class="display text-[2.75rem] text-balance [overflow-wrap:anywhere] sm:text-[4rem]">{title}</h1>
+  <slot />
+</header>

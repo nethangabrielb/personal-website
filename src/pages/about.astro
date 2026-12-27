@@ -1,4 +1,6 @@
 ---
+import PageTitle from "@/components/PageTitle.astro";
+import Pillars from "@/components/Pillars.astro";
 import { ABOUT, SITE } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
@@ -9,53 +11,31 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
   description="Nethan Bagasbas is a full-stack developer based in the Philippines. He builds education software at Inventra, developer tools, and local AI inference projects."
   canonicalPath="/about/"
 >
-  <article class="w-full max-w-[1080px] mx-auto px-6 sm:px-10">
-    <section class="pt-10 pb-12 sm:pt-14 sm:pb-16 grid grid-cols-1 gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
-      <div class="lg:sticky lg:top-10 self-start">
-        <h1 class="m-0 text-[1.5rem] sm:text-[1.625rem] font-medium leading-[1.2] tracking-[-0.025em] text-ink">
-          About
-        </h1>
-      </div>
-
-      <div class="flex min-w-0 max-w-[60ch] flex-col gap-3 text-[0.96875rem] leading-[1.65] text-ink-secondary sm:gap-4">
-        {
-          ABOUT.paragraphs.map((paragraph) => (
-            <p class="m-0 text-pretty">{paragraph}</p>
-          ))
-        }
-        <p>Outside of work, I like to tinker. Sometimes I’m building something I wish I had. Other times, I’m just curious to see if I can get an idea to work.</p>
-        <p>I enjoy working with constraints. They’re usually where things get interesting.</p>
-      </div>
+  <article>
+    <PageTitle title="About" slug="about" />
+    <div class="opening mx-auto mt-12 flex max-w-[34rem] flex-col gap-5 px-6 text-[1.15rem] text-ink-secondary sm:px-0">
+      <p>I’m Nethan, a full-stack developer based in the Philippines.</p>
+      <p>At Inventra, I build and maintain education software. Most days I work with TypeScript, React, and databases, looking for ways to make existing systems faster and more reliable.</p>
+      <p>Outside of work, I make open-source tools. They tend to start with a question:</p>
+      <ul class="space-y-2 italic">
+        <li><a class="inline-link" href="/work/pi-vctx/">What if coding agents had virtual memory?</a></li>
+        <li><a class="inline-link" href="/work/diff-radius/">What might this change break?</a></li>
+        <li><a class="inline-link" href="/work/qwen4-ad107-forge/">Can my laptop run a 35B model with just 6 GB of VRAM?</a></li>
+      </ul>
+      <p>Sometimes I’m building something I wish I had. Other times, I’m just curious to see if I can get an idea to work. I enjoy working with constraints. They’re usually where things get interesting.</p>
+      <p>I studied Computer Science at USTP, where I graduated Cum Laude. Alongside university, I completed The Odin Project’s full-stack JavaScript curriculum. Its final assignment became <a class="inline-link" href="/work/chirper/">Chirper</a>.</p>
+    </div>
+    <section class="px-6 pt-24 sm:px-10">
+      <h2 class="display mb-10 text-center text-[2rem] sm:text-[2.5rem]">Stack</h2>
+      <Pillars />
     </section>
-
-    <section class="border-t border-border py-12 sm:py-16 grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
-      <div class="lg:sticky lg:top-10 self-start">
-        <h2 class="m-0 text-[0.875rem] font-medium text-ink">Stack</h2>
-      </div>
-
-      <div class="min-w-0 divide-y divide-border">
-        {
-          ABOUT.stack.map((row) => (
-            <div class="grid grid-cols-1 gap-y-1.5 py-5 first:pt-0 last:pb-0 sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-x-6">
-              <div class="text-[0.9375rem] font-medium text-ink">
-                {row.category}
-              </div>
-              <div class="min-w-0 max-w-[60ch] text-[0.9375rem] text-ink-secondary text-pretty">
-                {row.items}
-              </div>
-            </div>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="border-t border-border pt-12 sm:pt-16 grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
-      <div class="self-start">
-        <h2 class="m-0 text-[0.875rem] font-medium text-ink">Colophon</h2>
-      </div>
-      <p class="m-0 max-w-[68ch] text-[0.9375rem] text-ink-secondary text-pretty">
-        {ABOUT.colophon}
-      </p>
+    <section class="mx-auto max-w-[34rem] px-6 pt-20 text-center">
+      <h2 class="display mb-4 text-[2rem] sm:text-[2.5rem]">Colophon</h2>
+      <p class="text-ink-secondary text-pretty">{ABOUT.colophon}</p>
     </section>
   </article>
 </BaseLayout>
+
+<style>
+  .opening > :first-child { color: var(--ink); font-size: 1.5rem; line-height: 1.35; }
+</style>

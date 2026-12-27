@@ -1,11 +1,16 @@
 ---
-import "@fontsource-variable/geist";
+import "@fontsource-variable/cormorant";
+import "@fontsource-variable/eb-garamond";
+import "@fontsource-variable/eb-garamond/wght-italic.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@/styles/global.css";
 
 import { ClientRouter, fade } from "astro:transitions";
 
+import Ambience from "@/components/Ambience.astro";
+import City from "@/components/City.astro";
+import CopyEmail from "@/components/CopyEmail.astro";
 import { publishedNotes } from "@/data/notes";
 import { SITE } from "@/data/site";
 
@@ -16,7 +21,8 @@ interface Props {
   kind?: "WebPage" | "ProfilePage" | "CollectionPage" | "CreativeWork" | "Article";
   headline?: string;
   published?: string;
-  workspace?: boolean;
+  /** The page opens with a `Gateway`, so the header sits over its sky. */
+  scene?: boolean;
   image?: { src: string; alt: string; width: number; height: number };
   noindex?: boolean;
   software?: { name: string; repository: string; languages: string[]; topics: string[] };
@@ -26,9 +32,9 @@ const {
   title = SITE.defaultTitle,
   description = SITE.defaultDescription,
   canonicalPath = Astro.url.pathname,
-  workspace = false, noindex = canonicalPath === "/404", software,
+  scene = false, noindex = canonicalPath === "/404", software,
   kind = "WebPage", headline = title, published,
-  image = { src: SITE.ogImage, width: 1200, height: 630, alt: `${SITE.name}, full-stack developer. Web applications, developer tools, and local AI inference.` },
+  image = { src: SITE.ogImage, width: 1200, height: 630, alt: `${SITE.name}, full-stack developer. A starry sky over a ruined city, seen through a stone arch.` },
 } = Astro.props;
 
 const canonicalUrl = new URL(canonicalPath, SITE.siteUrl).toString();
@@ -67,6 +73,7 @@ const structuredData = {
     },
   }),
 };
+const isHome = canonicalPath === "/";
 const isAbout = Astro.url.pathname === "/about" || Astro.url.pathname === "/about/";
 const isWork = Astro.url.pathname.startsWith("/work");
 ---
@@ -81,7 +88,7 @@ const isWork = Astro.url.pathname.startsWith("/work");
     <meta name="author" content={SITE.fullName} />
     <meta name="robots" content={noindex ? "noindex" : "index, follow, max-image-preview:large"} />
     {!noindex && <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")} />}
-    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="theme-color" content={scene ? "#16204A" : "#0B0D1A"} />
     <link rel="alternate" type="application/rss+xml" title="Blog and engineering notes" href="/rss.xml" />
     <link rel="canonical" href={canonicalUrl} />
 
@@ -112,7 +119,7 @@ const isWork = Astro.url.pathname.startsWith("/work");
     <ClientRouter />
   </head>
 
-  <body class:list={["min-h-dvh flex flex-col", workspace && "md:h-dvh"]}>
+  <body class="relative min-h-dvh flex flex-col">
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-[4px] focus:border focus:border-border-strong focus:bg-bg focus:px-3 focus:py-2 focus:text-sm focus:text-ink"
@@ -120,74 +127,65 @@ const isWork = Astro.url.pathname.startsWith("/work");
       Skip to content
     </a>
 
-    <header class:list={["w-full mx-auto px-6 sm:px-10", workspace ? "max-w-[1600px] shrink-0 md:px-7 xl:px-10" : "max-w-[1080px]"]}>
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border py-5">
-        <a
-          href="/"
-          class="font-mono text-xs sm:text-[0.84375rem] text-ink-secondary transition-colors duration-150 hover:text-ink"
-        >
-          nethangabrielb.dev
-        </a>
-
-        <nav aria-label="Primary" class="flex items-baseline gap-3 text-sm leading-6 sm:gap-6">
-          {[
-            { label: "Work", href: "/#work", active: isWork },
-            ...(hasNotes ? [{ label: "Notes", href: "/notes/", active: isNotes }] : []),
-            { label: "Blog", href: "/blog/", active: canonicalPath.startsWith("/blog/") },
-            { label: "About", href: "/about/", active: isAbout },
-          ].map(({ label, href, active }) => (
-            <a
-              href={href}
-              aria-current={canonicalPath === href ? "page" : undefined}
-              class:list={[
-                "transition-colors duration-150",
-                active ? "text-ink font-medium" : "text-ink-secondary hover:text-ink",
-              ]}
-            >{label}</a>
-          ))}
-        </nav>
-      </div>
+    <header class:list={["w-full px-4", scene && "absolute inset-x-0 top-0 z-10"]}>
+      <nav aria-label="Primary" class="mx-auto flex max-w-[34rem] items-center justify-between py-4 text-[1.05rem]">
+        {[
+          { label: "Work", href: "/#work", active: isWork },
+          ...(hasNotes ? [{ label: "Notes", href: "/notes/", active: isNotes }] : []),
+          { label: SITE.name, href: "/", active: isHome, emblem: true },
+          { label: "Blog", href: "/blog/", active: canonicalPath.startsWith("/blog/") },
+          { label: "About", href: "/about/", active: isAbout },
+        ].map(({ label, href, active, emblem }) => (
+          <a
+            href={href}
+            aria-label={emblem ? `${label}, home` : undefined}
+            aria-current={canonicalPath === href ? "page" : undefined}
+            class:list={[
+              "inline-flex min-h-11 items-center px-2 transition-colors duration-150 hover:text-star",
+              active || emblem ? "text-ink" : "text-ink-secondary",
+              active && !emblem && "underline decoration-star decoration-1 underline-offset-8",
+            ]}
+          >
+            {emblem ? (
+              <svg width="30" height="40" viewBox="0 0 30 40" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M3 39V16C3 9 8 4 15 .8 22 4 27 9 27 16v23M0 39h30" />
+                <path fill="currentColor" stroke="none" d="M15 11q1 9 7 10.500-6 1.500-7 11.500-1-10-7-11.500 6-1.500 7-10.500Z" />
+              </svg>
+            ) : label}
+          </a>
+        ))}
+      </nav>
     </header>
 
     <main
       id="main-content"
       tabindex="-1"
-      class:list={["flex-1 outline-none", workspace && "md:min-h-0"]}
+      class="flex-1 outline-none"
       transition:animate={fade({ duration: "0.16s" })}
     >
       <slot />
     </main>
 
-    <footer class:list={["w-full max-w-[1080px] mx-auto px-6 sm:px-10 mt-16 sm:mt-20 pb-10", workspace && "md:hidden"]}>
-      <div class="border-t border-border pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-[0.84375rem] text-ink-muted">
-        <p class="m-0">
-          {SITE.name}
-        </p>
-        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <a href={`mailto:${SITE.email}`} class="quiet-link">
-            {SITE.email}
-          </a>
-          <span aria-hidden="true">&middot;</span>
-          <a
-            href={SITE.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="quiet-link"
-          >
-            GitHub
-          </a>
-          <span aria-hidden="true">&middot;</span>
-          <a
-            href={SITE.linkedinUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="quiet-link"
-          >
-            LinkedIn
-          </a>
+    <!-- The city again, upside down in still water. -->
+    <footer class:list={["pool relative isolate overflow-hidden bg-water text-center", !isHome && "mt-24 sm:mt-32"]}>
+      <div class="absolute inset-0 -z-10" aria-hidden="true">
+        <City reflected />
+        <svg class="absolute inset-x-0 top-0 h-full w-full" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMin slice" fill="none" stroke="var(--water)" stroke-width="3">
+          <path d="M0 34h1600M0 78h1600M0 118h1600M0 152h1600M0 182h1600M0 208h1600M0 230h1600M0 249h1600M0 266h1600M0 282h1600M0 297h1600" />
+        </svg>
+      </div>
+      <div class="mx-auto flex max-w-[46rem] flex-col items-center px-6 pt-52 pb-10 sm:pt-64">
+        <p class="display text-[2.25rem] sm:text-[2.75rem]">{SITE.name}</p>
+        <div class="mt-5"><CopyEmail /></div>
+        <div class="mt-5 flex flex-wrap justify-center gap-x-7">
+          <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer" class="quiet-link">GitHub</a>
+          <a href={SITE.linkedinUrl} target="_blank" rel="noopener noreferrer" class="quiet-link">LinkedIn</a>
+          <a href="/rss.xml" data-astro-reload class="quiet-link">RSS</a>
         </div>
       </div>
     </footer>
+
+    <Ambience />
 
     <div id="live-status" role="status" aria-live="polite" class="sr-only"></div>
 
@@ -286,3 +284,7 @@ const isWork = Astro.url.pathname.startsWith("/work");
     </script>
   </body>
 </html>
+
+<style>
+  .pool { --city-height: 20rem; }
+</style>

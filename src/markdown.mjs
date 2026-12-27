@@ -3,13 +3,13 @@ import katex from "katex";
 
 function equation(value, displayMode) {
   const html = katex.renderToString(value, {
-    displayMode, throwOnError: false, trust: false, maxSize: 20, errorColor: "#52525B",
+    displayMode, throwOnError: false, trust: false, maxSize: 20, errorColor: "#A9ABC0",
   });
   return { type: "html", value: html };
 }
 
 export const markdown = {
-  shikiConfig: { theme: "github-light" },
+  shikiConfig: { theme: "github-dark" },
   processor: satteri({
     features: { gfm: true, math: true, definitionList: true, subscript: true, superscript: true },
     mdastPlugins: [{

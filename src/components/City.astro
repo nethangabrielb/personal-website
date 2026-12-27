@@ -1,0 +1,84 @@
+---
+// Original silhouettes. Distant stone sits closer to the sky color.
+interface Props { reflected?: boolean }
+const { reflected = false } = Astro.props;
+const floor = 700;
+type Profile = [dx: number, y: number][];
+
+// Draw the right half; mirror it for the left.
+function mirror(x: number, half: Profile) {
+  const right = half.map(([dx, y]) => `${x + dx} ${y}`);
+  const left = half.toReversed().map(([dx, y]) => `${x - dx} ${y}`);
+  return `M${[...right, ...left].join("L")}Z`;
+}
+const lancet = (x: number, top: number, width: number, height: number) =>
+  `M${x - width / 2} ${top + height}V${top + width}Q${x - width / 2} ${top + width * .35} ${x} ${top}Q${x + width / 2} ${top + width * .35} ${x + width / 2} ${top + width}V${top + height}Z`;
+
+// A needle spire over stacked, narrowing storeys, with a pinnacle at each shoulder.
+function spire(x: number, top: number, w: number) {
+  const a = top + w * 2.6, b = a + w * 1.5, c = b + w * 2.2;
+  return mirror(x, [
+    [0, top], [w * .07, top + w * .9], [w * .2, a], [w * .27, a], [w * .27, b - w * .5], [w * .31, b - w * .9], [w * .35, b - w * .5], [w * .35, b],
+    [w * .43, b], [w * .43, c - w * .7], [w * .49, c - w * 1.3], [w * .55, c - w * .7], [w * .55, c], [w * .66, c + w * .2], [w * .66, floor],
+  ]) + lancet(x, a + w * .3, w * .16, w * .85) + lancet(x - w * .17, b + w * .5, w * .15, w * 1.2) + lancet(x + w * .17, b + w * .5, w * .15, w * 1.2);
+}
+
+// A bridge on pointed arches that breaks off at one end.
+function bridge(x: number, top: number, bays: number, span: number, pier: number, deck: number) {
+  const width = bays * (span + pier) + pier;
+  const end = x + width;
+  const arches = Array.from({ length: bays }, (_, i) => {
+    const left = x + pier + i * (span + pier), mid = left + span / 2, spring = top + deck + span * .8;
+    return `M${left} ${floor}V${spring}Q${left + span * .04} ${top + deck + span * .25} ${mid} ${top + deck}Q${left + span * .96} ${top + deck + span * .25} ${left + span} ${spring}V${floor}Z`;
+  }).join("");
+  const broken = `M${end} ${top}h${span * .38}l-6 10 8 7-13 ${deck * .8}Q${end + span * .05} ${top + deck + span * .2} ${end} ${top + deck + span * .75}Z`;
+  return `M${x} ${floor}V${top}h${width}V${floor}Z${arches}${broken}`;
+}
+
+const far = [
+  spire(250, 250, 78), spire(330, 360, 54), spire(178, 380, 50), spire(520, 330, 62), spire(592, 420, 44),
+  spire(1050, 300, 68), spire(1122, 400, 48), spire(1330, 210, 86), spire(1420, 350, 56), spire(1240, 400, 48),
+  bridge(-20, 520, 4, 58, 15, 18), bridge(610, 540, 5, 52, 13, 16), bridge(1130, 520, 7, 56, 14, 18),
+];
+const middle = [
+  spire(420, 372, 74), spire(1190, 356, 78), spire(76, 330, 80), spire(1540, 330, 82),
+  bridge(-60, 566, 4, 96, 24, 26), bridge(1010, 574, 5, 96, 24, 26),
+];
+// The high throne, and the hooded figure who still holds a star.
+const throne = mirror(800, [
+  [0, 300], [5, 338], [12, 346], [15, 392], [32, 400], [36, 352], [41, 402], [60, 412], [66, 372], [72, 420], [88, 432], [88, 560], [106, 566], [106, 640], [128, 646], [128, 672], [160, 678], [160, floor],
+]);
+const figure = mirror(800, [
+  [0, 408], [9, 412], [16, 424], [18, 440], [14, 454], [27, 462], [44, 474], [52, 500], [55, 540], [64, 556], [64, 568], [50, 572], [54, 590], [57, 640], [66, 672], [66, floor],
+]);
+const ground = `M0 ${floor}V672l70-8 60 6 80-11 64 9 90-5 70 10 96-9 80 7 90-6h200l84 6 90-8 76 9 90-7 84 5 80-9 96 8 100-6V${floor}Z`;
+---
+<svg class:list={["city", { reflected }]} viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true" fill-rule="evenodd">
+  <g class="far" fill="var(--ruin-far)">{far.map((d) => <path d={d} />)}</g>
+  <g class="middle" fill="var(--ruin-mid)">{middle.map((d) => <path d={d} />)}</g>
+  {!reflected && (
+    <g class="near">
+      <path d={throne} fill="var(--ruin-mid)" />
+      <path d={figure} fill="var(--bg)" />
+      <!-- The only gold on the page. -->
+      <path d="M800 516q1.500 18 17 21-15.500 3-17 23-1.500-20-17-23 15.500-3 17-21Z" fill="var(--gold)" />
+    </g>
+    <path d={ground} fill="var(--bg)" />
+  )}
+</svg>
+
+<style>
+  .city { position: absolute; inset: auto 0 -1px; width: 100%; height: var(--city-height, 60svh); overflow: visible; pointer-events: none; }
+  .reflected { inset: -1px 0 auto; transform: scaleY(-1); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      /* Longhands only: the CSS minifier folds the timeline into `animation`, which browsers reject. */
+      .city:not(.reflected) :is(.far, .middle) { animation-name: recede; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+      .far { --depth: 150px; }
+      .middle { --depth: 70px; }
+    }
+  }
+
+  @keyframes recede { to { transform: translateY(var(--depth)); } }
+</style>

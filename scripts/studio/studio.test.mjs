@@ -63,7 +63,7 @@ test("publish, failed rebuild and unpublish keep private drafts out of static pa
   const note = await current("notes/how-diffradius-analyzes-code-changes/index.html");
   assert.match(note, /checkout.ts/);
   assert.ok(note.includes('href="#reverse-the-arrows-to-find-consumers"'));
-  assert.equal(note.match(/<pre[^>]+data-language="text"[^>]*>/)?.[0].includes("github-light"), true);
+  assert.equal(note.match(/<pre[^>]+data-language="text"[^>]*>/)?.[0].includes("github-dark"), true);
   await assert.rejects(publish(dir, [{...post,body:"![missing](/uploads/00000000-0000-4000-8000-000000000000.webp)"}]));
   assert.match(await current("blog/test/index.html"), /Test body/);
   await publish(dir, notes);

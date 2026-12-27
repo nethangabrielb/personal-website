@@ -28,7 +28,7 @@ export const SITE = {
   resumeUrl: "/bagasbas-resume.pdf",
   defaultTitle: "Nethan Bagasbas — Full-Stack & Open-Source Developer",
   defaultDescription:
-    "Full-stack developer based in the Philippines. I build web apps, open-source developer tools, and AI agent infrastructure, including pi-vctx and DiffRadius.",
+    "Full-stack developer based in the Philippines. I build web apps, open-source developer tools, and AI agent infrastructure, including VCTX and DiffRadius.",
   ogImage: "/portfolio-social.png",
 } as const;
 
@@ -84,19 +84,14 @@ export const EDUCATION: EducationItem[] = [
 ];
 
 export const ABOUT = {
-  paragraphs: [
-    "I’m Nethan, a full-stack developer based in the Philippines.",
-    "I studied Computer Science at USTP, where I graduated Cum Laude. Alongside university, I completed The Odin Project’s full-stack JavaScript curriculum.",
-    "At Inventra, I build and maintain education software. Most days I work with TypeScript, React, and databases, looking for ways to make existing systems faster and more reliable.",
-  ],
   stack: [
     { category: "Languages", items: "TypeScript, JavaScript, Python, C++, SQL, PHP" },
     { category: "Frontend", items: "React, Next.js, Astro, Tailwind CSS, TanStack Query" },
     { category: "Backend", items: "Node.js, NestJS, Express, Laravel, Firebase, GraphQL" },
     { category: "Data", items: "PostgreSQL, MongoDB, Redis, Prisma, Supabase" },
-    { category: "Systems & AI", items: "CUDA, CMake, llama.cpp, TensorFlow, OpenCV, structured AI outputs" },
+    { category: "Systems & AI", items: "CUDA, CMake, llama.cpp, TensorFlow, OpenCV, Structured AI outputs" },
     { category: "Infrastructure", items: "Docker, GitHub Actions, Cloudflare R2, Vercel, Linux" },
   ] satisfies StackRow[],
   colophon:
-    "Set in Geist and IBM Plex Mono. Built with Astro, MDX, and Tailwind CSS.",
+    "Set in Cormorant, EB Garamond, and IBM Plex Mono. Built with Astro, MDX, and Tailwind CSS. The night sky is a nod to Nokron, the underground city in Elden Ring. The music is an original piece your browser plays live.",
 } as const;

@@ -7,7 +7,7 @@ export const publishedWork = () => getCollection("work", ({ data }) => !data.dra
 export function projectLinks({ links, sourceUrl }: Project) {
   return links.some(({ href }) => href === sourceUrl)
     ? links
-    : [...links, { label: "Source", href: sourceUrl }];
+    : [...links, { label: "GitHub", href: sourceUrl }];
 }
 
 export type ShowcaseProject = Pick<Project,
@@ -30,7 +30,7 @@ const leetBug: ShowcaseProject = {
   archNote: "TypeScript · Spaced repetition",
   primaryImage: {
     src: "/leet-bug.svg", width: 960, height: 540,
-    alt: "A beetle with code brackets on its wings circles back to a 31-day practice calendar.",
+    alt: "A beetle with code brackets on its wings circles back to a 31-day calendar of stars, with days 1, 4, and 11 lit.",
   },
   links: [{ label: "GitHub", href: "https://github.com/nethangabrielb/leet-bug" }],
 };

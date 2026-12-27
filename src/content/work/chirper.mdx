@@ -3,8 +3,8 @@ title: "Chirper"
 year: "2025 – 2026"
 dateRange: "Oct 2025 – Mar 2026"
 subtitle: "How far could I take The Odin Project’s social network assignment?"
-summary: "Real-time social publishing platform with direct messaging and cursor-paginated feeds. Structured as a pnpm monorepo with a layered Express 5 API containerized in Docker on DigitalOcean and a Next.js frontend on Vercel."
-archNote: "pnpm monorepo · Layered Express 5 in Docker · Socket.IO + PostgreSQL cursors"
+summary: "Chirper is a social network with live direct messages and feeds that hold their place while new posts arrive. The Next.js frontend and Express API live in one repository and deploy separately."
+archNote: "Next.js · Express · PostgreSQL · Socket.IO"
 stack:
   - "Next.js"
   - "Express 5"
@@ -17,52 +17,52 @@ links:
   - { label: Live, href: "https://chirper-frontend.vercel.app/" }
 languages: [TypeScript]
 sourceUrl: "https://github.com/nethangabrielb/chirper"
-problem: "Built as my final project for The Odin Project's Odin-Book assignment. Rather than stopping at the base brief, I used it to push further: splitting a layered Express 5 API in Docker from a Next.js frontend, adding real-time direct messaging over Socket.IO, and implementing cursor-based feed pagination."
+problem: "Chirper began as Odin-Book, the final assignment in The Odin Project. I wanted to go further than the brief. I split the Express API from the Next.js frontend, added direct messages over Socket.IO, and used cursors instead of page offsets so new posts wouldn’t shift the feed under the reader."
 primaryImage:
   src: "/chirper-1.webp"
   srcSet: "/chirper-1-480.webp 480w, /chirper-1-768.webp 768w, /chirper-1.webp 960w"
   width: 960
   height: 501
-  alt: "Chirper timeline feed displaying live posts, composer, and suggested accounts sidebar"
-  caption: "Cursor-paginated timeline feed served by the layered Express 5 API with real-time engagement counts."
+  alt: "Chirper’s timeline with a post composer, recent posts, and a sidebar of suggested accounts."
+  caption: "The timeline loads older posts by cursor while engagement counts update live."
 gallery:
   - src: "/chirper-2.webp"
     srcSet: "/chirper-2-480.webp 480w, /chirper-2-768.webp 768w, /chirper-2.webp 960w"
     width: 960
     height: 497
-    alt: "Chirper conversation thread view displaying nested replies and reply composer"
-    caption: "Conversation thread view with nested replies and live event delivery over Socket.IO."
+    alt: "A Chirper thread with nested replies and a reply composer."
+    caption: "Replies nest under the post they answer. Live events arrive over Socket.IO."
 diagram:
-  ariaLabel: "Chirper distributed architecture from Next.js client on Vercel to Express 5 API in Docker, Passport.js OAuth, Socket.IO event bus, and PostgreSQL"
+  ariaLabel: "How the Next.js client reaches the Express API, session authentication, Socket.IO, and PostgreSQL"
   nodes:
     - id: "client"
       label: "Next.js Client (Vercel)"
       lines: ["Next.js Client", "(Vercel)"]
-      detail: "Renders timelines, threads, and direct message views while maintaining a persistent Socket.IO connection for live events."
+      detail: "The client shows timelines, threads, and direct messages, and keeps a Socket.IO connection open for live events."
       col: 0
       row: 0
     - id: "api"
       label: "Express 5 Layered API (Docker / DigitalOcean)"
       lines: ["Express 5 API", "(Docker / DO)"]
-      detail: "Separates HTTP transport, business logic, and data access across controllers, services, and repositories."
+      detail: "Controllers handle HTTP, services hold the application rules, and repositories query the database."
       col: 1
       row: 0
     - id: "auth"
       label: "Passport.js + Google OAuth"
       lines: ["Passport.js +", "Google OAuth"]
-      detail: "Manages session authentication shared across REST endpoints and WebSocket handshakes."
+      detail: "REST requests and WebSocket handshakes share the same session."
       col: 1
       row: 1
     - id: "socket"
       label: "Socket.IO Event Bus"
       lines: ["Socket.IO", "Event Bus"]
-      detail: "Delivers direct messages and live engagement updates without client polling."
+      detail: "Direct messages and engagement counts reach the client without polling."
       col: 0
       row: 1
     - id: "db"
       label: "PostgreSQL + Prisma"
       lines: ["PostgreSQL", "+ Prisma"]
-      detail: "Orders posts by creation time and ID so posts with identical timestamps have a stable position in the feed."
+      detail: "Posts are ordered by creation time, then ID, so two posts with the same timestamp keep a stable position."
       col: 2
       row: 0
   edges:
@@ -93,4 +93,4 @@ Socket.IO rooms deliver messages to connected participants, while PostgreSQL sto
 
 ### Keep transport out of the data layer
 
-Express controllers handle HTTP requests, services hold application rules, and repositories own database queries. This puts pagination in one place and keeps the route handlers small. Hosting Next.js on Vercel separately from the containerized Express API adds a tradeoff: both HTTP requests and Socket.IO handshakes have to carry the session across origins.
+Express controllers handle HTTP requests, services hold application rules, and repositories own database queries. This puts pagination in one place and keeps the route handlers small. Hosting Next.js on Vercel separately from the containerized Express API adds a trade-off: both HTTP requests and Socket.IO handshakes have to carry the session across origins.

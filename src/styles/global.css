@@ -1,15 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #FFFFFF;
-  --surface: #F6F6F6;
-  --surface-hover: #EFEFEF;
-  --ink: #09090B;
-  --ink-secondary: #52525B;
-  --ink-muted: #71717A;
-  --border: rgba(9, 9, 11, 0.10);
-  --border-strong: rgba(9, 9, 11, 0.22);
-  color-scheme: light;
+  /* Night and stone */
+  --bg: #090B18;
+  --surface: #12152A;
+  --surface-hover: #1B2040;
+  --stone-line: #3D4672;
+  --sky: #172353;
+  --cloud-1: #1D2C65;
+  --cloud-2: #263676;
+  --ruin-far: #131C45;
+  --ruin-mid: #0E1430;
+  --water: #13204C;
+  /* Moonlit silver */
+  --ink: #E9E6DC;
+  --ink-secondary: #A9ABC0;
+  --ink-muted: #9092AB;
+  --border: rgba(200, 208, 255, 0.13);
+  --border-strong: rgba(200, 208, 255, 0.30);
+  /* Starlight marks what is interactive. Gold appears once per page at most. */
+  --star: #9DB8FF;
+  --gold: #D8BE84;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -19,10 +31,14 @@
   --color-ink: var(--ink);
   --color-ink-secondary: var(--ink-secondary);
   --color-ink-muted: var(--ink-muted);
+  --color-sky: var(--sky);
+  --color-water: var(--water);
+  --color-star: var(--star);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
 
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "EB Garamond Variable", Garamond, Georgia, serif;
+  --font-display: "Cormorant Variable", "EB Garamond Variable", Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -31,6 +47,8 @@
     background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
+    /* Garamond runs small, so every rem size is scaled up together. */
+    font-size: 118.75%;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
@@ -43,7 +61,8 @@
     font-family: var(--font-sans);
     font-size: 0.96875rem;
     font-weight: 400;
-    line-height: 1.65;
+    line-height: 1.55;
+    font-variant-numeric: lining-nums;
     text-rendering: optimizeLegibility;
   }
 
@@ -53,7 +72,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--star);
     outline-offset: 2px;
     border-radius: 2px;
   }
@@ -63,69 +82,74 @@
   }
 }
 
-@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
-  .workspace-scroll {
-    --scroll-thumb: transparent;
-    scrollbar-width: thin;
-    scrollbar-color: var(--scroll-thumb) transparent;
-  }
-
-  .workspace-scroll:hover {
-    --scroll-thumb: var(--border);
-  }
-
-  .workspace-scroll:focus-visible,
-  .workspace-scroll:has(:focus-visible) {
-    --scroll-thumb: var(--border-strong);
-  }
-
-  @supports selector(::-webkit-scrollbar) {
-    .workspace-scroll {
-      scrollbar-width: auto;
-      scrollbar-color: auto;
-    }
-
-    .workspace-scroll::-webkit-scrollbar {
-      width: 10px;
-      background: transparent;
-    }
-
-    /* Keep a 10px drag target around the 2px indicator. */
-    .workspace-scroll::-webkit-scrollbar-thumb {
-      border: 4px solid transparent;
-      border-radius: 6px;
-      background: var(--scroll-thumb) padding-box;
-    }
-
-    .workspace-scroll::-webkit-scrollbar-thumb:hover {
-      border-width: 3px;
-      background-color: var(--border-strong);
-    }
-  }
+.display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
 }
 
-.workspace-disclosure > :last-child {
-  overflow: clip;
-  overflow-clip-margin: 4px;
+/* A stone wall with a broken parapet. The windows are cut into it. */
+.wall {
+  position: relative;
+  background: var(--surface);
+  border-block: 1px solid var(--stone-line);
 }
 
-.workspace-disclosure[open]:not(:has(> [inert])) > summary > :last-child {
-  rotate: 90deg;
+.colonnade {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(8.5rem, 38vw);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 4px 1.5rem 1rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--stone-line) transparent;
+
+  .window { scroll-snap-align: center; padding: 0 .5rem .75rem; text-align: center; align-self: start; }
 }
+
+@media (min-width: 40rem) {
+  .colonnade { grid-auto-columns: minmax(9rem, 22vw); }
+}
+
+@media (min-width: 64rem) {
+  .colonnade { grid-auto-columns: minmax(0, 1fr); margin-inline: auto; max-width: 1560px; padding-inline: 2rem; }
+}
+
+.arch-window { display: block; width: 100%; height: auto; }
+
+.window {
+  color: var(--ink-secondary);
+  .pane { fill: var(--sky); }
+  .faint { stroke: var(--ink-muted); stroke-opacity: .7; stroke-dasharray: 1.5 3.5; }
+  .thread { stroke: var(--star); stroke-width: 1.4; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+  .dot { fill: var(--ink-secondary); }
+}
+
+button.window { cursor: pointer; }
+
+.window:is(.is-lit, :hover, :focus-visible, :focus-within, [aria-selected="true"]) {
+  color: var(--ink);
+  .thread { stroke-dashoffset: 0; opacity: 1; }
+  .dot { fill: var(--ink); }
+}
+
+.window:is(.is-lit, [aria-selected="true"]) .pane { fill: var(--cloud-2); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .workspace-disclosure[open] figure {
-    animation: preview-in 250ms ease-out;
-  }
+  .window .pane, .window .dot { transition: fill 250ms ease-out; }
+  .window .thread { transition: stroke-dashoffset 700ms ease-out, opacity 150ms ease-out; }
+  .chamber:not([hidden]) { animation: emerge 300ms ease-out; }
 }
 
-@keyframes preview-in {
-  from { opacity: 0; transform: translateY(4px); }
+@keyframes emerge {
+  from { opacity: 0; }
 }
 
 .mono-data {
   font-family: var(--font-mono);
-  font-size: 0.78125rem;
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -141,12 +165,12 @@
 }
 
 .inline-link:hover {
-  color: var(--ink);
-  text-decoration-color: var(--ink);
+  color: var(--star);
+  text-decoration-color: currentColor;
 }
 
 .primary-link {
-  color: var(--ink);
+  color: var(--star);
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -158,7 +182,7 @@
 }
 
 .primary-link:hover {
-  text-decoration-color: var(--ink);
+  text-decoration-color: currentColor;
 }
 
 .quiet-link {
@@ -173,7 +197,7 @@
 }
 
 .quiet-link:hover {
-  color: var(--ink);
+  color: var(--star);
   text-decoration-color: var(--border-strong);
 }
 
@@ -209,9 +233,10 @@ a[target="_blank"]::after {
 
 .prose-decisions :is(h2, h3) {
   color: var(--ink);
-  font-size: 1.0625rem;
-  font-weight: 500;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .prose-decisions > * + :is(h2, h3) {
@@ -219,7 +244,7 @@ a[target="_blank"]::after {
 }
 
 .prose-decisions a {
-  color: var(--ink);
+  color: var(--star);
   text-decoration: underline var(--border-strong);
   text-underline-offset: 3px;
 }
@@ -231,7 +256,8 @@ a[target="_blank"]::after {
 .prose-decisions pre {
   max-width: 100%;
   overflow-x: auto;
-  background: var(--surface);
+  /* Shiki sets its own background inline. */
+  background: var(--surface) !important;
   border-radius: 4px;
   padding: 1rem;
   line-height: 1.5;
@@ -321,7 +347,7 @@ a[target="_blank"]::after {
 
 .prose-decisions code {
   font-family: var(--font-mono);
-  font-size: 0.78125rem;
+  font-size: 0.76em;
   color: var(--ink);
 }
 

@@ -1,0 +1,34 @@
+---
+import City from "@/components/City.astro";
+import Sky from "@/components/Sky.astro";
+---
+<!-- A full-screen view of the city through a giant arch. Pair with `<BaseLayout scene>`. -->
+<section class="gateway relative isolate overflow-hidden">
+  <!-- On ultrawide screens the walls thicken, so the throne never grows into the text. -->
+  <div class="absolute inset-y-0 left-1/2 -z-10 w-[min(100%,max(190svh,80rem))] -translate-x-1/2 overflow-hidden bg-sky">
+    <Sky />
+    <City />
+    <svg class="arch" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="var(--bg)" fill-rule="evenodd" d="M-1-1H101V101H-1ZM7 101V48C7 20 22-8 50-44 78-8 93 20 93 48V101Z" />
+      <g fill="none" stroke="var(--stone-line)" vector-effect="non-scaling-stroke">
+        <path vector-effect="non-scaling-stroke" d="M5.600 101V48C5.600 19 21-10 50-48 79-10 94.400 19 94.400 48V101" />
+        <path vector-effect="non-scaling-stroke" d="M4 101V47C4 17 20-13 50-53 80-13 96 17 96 47V101M2.500 47.500H7M2.500 49H7M93 47.500h4.500M93 49h4.500" />
+      </g>
+    </svg>
+  </div>
+  <div class="mx-auto flex max-w-[60rem] flex-col items-center px-8 pt-[clamp(7rem,17svh,11rem)] text-center"><slot /></div>
+</section>
+
+<style>
+  .gateway { min-height: max(100svh, 40rem); --title-y: clamp(11rem, 27svh, 17rem); --city-height: max(58svh, 24rem); }
+  .arch { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      /* Scrolling walks you through the gate. */
+      .arch { transform-origin: 50% 100%; animation-name: enter; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+    }
+  }
+
+  @keyframes enter { to { transform: scale(1.45); } }
+</style>

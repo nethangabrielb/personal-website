@@ -2,62 +2,75 @@
 
 ## 1. Aesthetic Direction
 
-**Light-Only Stark Monochrome Precision.** Pure achromatic engineering portfolio set strictly on a stark white (`#FFFFFF`) canvas with deep carbon ink (`#09090B`) and zero chrome accent color, so real product UI screenshots carry the only color on screen. Restraint, exact `1px` structure, and immediate above-the-fold software interaction are the primary design signals.
+**The sky beneath the ground.** The site takes its mood from Nokron, the underground city in Elden Ring. Architecture is the layout: visitors stand in a gateway, pass a colonnade, and follow a river to a still pool. Dark-only.
+
+The reference is a mood, not a skin. All scenery is original flat SVG. Never use game screenshots, logos, icons, fonts, or UI frames. Navigation, labels, and descriptions of work stay literal ("Work", never "Legacy Dungeons"). The nod is stated once, in the `/about` colophon.
 
 ## 2. Tech Stack & Constraints
 
-- **Framework:** Astro (latest stable, static output) + MDX + Content Layer API (`astro/zod`)
-- **Styling:** Tailwind CSS v4 via `@tailwindcss/vite` (do NOT use deprecated `@astrojs/tailwind`). Define all tokens in `src/styles/global.css` via `@theme inline` and `:root` CSS custom properties.
+- **Framework:** Astro (static output) + MDX + Content Layer API (`astro/zod`)
+- **Styling:** Tailwind CSS v4 via `@tailwindcss/vite` (do NOT use deprecated `@astrojs/tailwind`). All tokens live in `src/styles/global.css`.
 - **Package Manager:** `pnpm`
-- **Client JavaScript Budget:** Minimal and intentional. Tiny vanilla JS handles click-to-copy email (`astro:page-load`). No theme toggle or dark-mode runtime script. React islands hydrate only for `WorkShowcase.tsx` (`client:load` on `/`) and `ArchitectureDiagram.tsx` (`client:visible` on `/work/[slug]`).
-- **Navigation Transitions:** Astro `<ClientRouter />` with subtle `160ms` cross-fade.
+- **Client JavaScript Budget:** Scenery is build-time SVG and CSS. React islands hydrate only for `Colonnade.tsx` (`client:load` on `/`) and `ArchitectureDiagram.tsx` (`client:visible` on `/work/[slug]`).
+- **Navigation Transitions:** Astro `<ClientRouter />` with a `160ms` cross-fade.
 
 ## 3. Color System
 
-Light-only pure monochrome luminance hierarchy—zero accent color in UI chrome, no dark mode, no hue gradients, no glassmorphism, no glowing shadows.
+Flat fills only. Depth comes from layered silhouettes, never gradients, glassmorphism, or glowing shadows.
 
-| Token | Light Mode (`:root`) | Strict Usage |
+| Token | Value | Strict Usage |
 | --- | --- | --- |
-| `--bg` | `#FFFFFF` | Page canvas |
-| `--surface` | `#F6F6F6` | Preview stage & SVG diagram canvas |
-| `--surface-hover` | `#EFEFEF` | Interactive list item hover/active fill |
-| `--ink` | `#09090B` | Primary headings, active states, primary button fill |
-| `--ink-secondary` | `#52525B` | Body copy, descriptions, interactive links |
-| `--ink-muted` | `#71717A` | Tabular dates, quiet metadata |
-| `--border` | `rgba(9, 9, 11, 0.10)` | `1px` hairline rules & stage frames |
-| `--border-strong` | `rgba(9, 9, 11, 0.22)` | Active borders, screenshot frames, portrait frame |
+| `--bg` | `#090B18` | Page canvas, gateway stone, nearest silhouettes |
+| `--surface`, `--surface-hover` | `#12152A`, `#1B2040` | Colonnade wall, frames, code, hover fill |
+| `--stone-line` | `#3D4672` | Carved moldings. Never text |
+| `--sky`, `--cloud-1`, `--cloud-2` | `#172353`, `#1D2C65`, `#263676` | Sky, clouds, window panes |
+| `--ruin-far`, `--ruin-mid` | `#131C45`, `#0E1430` | Distant silhouettes |
+| `--water` | `#13204C` | River and pool |
+| `--ink` | `#E9E6DC` | Titles, active states, primary button |
+| `--ink-secondary` | `#A9ABC0` | Body copy |
+| `--ink-muted` | `#9092AB` | Dates. Not on `--cloud-2` |
+| `--star` | `#9DB8FF` | Links, focus rings, lit constellations |
+| `--gold` | `#D8BE84` | The star held by the enthroned figure, and nothing else |
+
+Text keeps at least 4.5:1 contrast on whatever is behind it. Do not tint product screenshots.
 
 ## 4. Typography
 
-Two-font pairing only: **100% Geist** for headings, UI, and prose; **IBM Plex Mono** strictly for the top-left domain link, tabular dates, technical specs, and SVG architecture diagram labels.
+- **Cormorant** (`.display`, weight 500) for titles and project names only, `1.3rem` and up. It is too thin for text.
+- **EB Garamond** for all reading and interface text. Italic marks dates and captions.
+- **IBM Plex Mono** only for code and architecture diagrams.
+- Garamond runs small, so the root font size is `118.75%`. Size type in rem. Numerals are lining, so names like AD107 stay legible.
+- Reading measure is `60–62ch`.
 
-- **UI & Headings (`Geist Variable`):**
-  - Homepage, `/about`, and `/404` H1: `24px–26px` (`1.5rem`–`1.625rem`), weight `500`, line-height `1.2`, tracking `-0.025em`.
-  - Case study `/work/[slug]` H1: `28px–36px` (`1.75rem`–`2.25rem`), weight `500`, line-height `1.15`, tracking `-0.025em`.
-  - Section headings (`Selected work`, `Experience`, `Education`, case study/about rails): `14px` (`0.875rem`), weight `500`, primary ink (`--ink`).
-  - Body text: `15.5px` (`0.96875rem`)–`16px`, weight `400`, line-height `1.6`–`1.65`, capped at `60–68ch`.
-- **Data (`IBM Plex Mono`):**
-  - Strictly limited to: top-left `nethangabrielb.dev` nav link (`13.5px`), tabular dates (`font-variant-numeric: tabular-nums`), SVG architecture node/edge labels, and inline code snippets at `12.5px`.
-  - Never used for marketing copy, section eyebrows, or skill tag clouds.
+## 5. Layout
 
-## 5. Layout & Spacing Grid
+- **One center axis**, like a nave. Titles, headings, and actions are centered; paragraphs longer than three lines are left-aligned. The river is the one place that leaves the axis.
+- **Homepage:** gateway (name, one line, profile links) → introduction → colonnade (work) → notes → pillars (technical background) → river (experience, then education) → pool (footer).
+- **Inner pages:** `PageTitle`, then content. Projects and `/about` get an arched window above the title. No skyline behind long text.
+- **Corners** are square or `2px`. Curves belong to arches and water.
 
-- **Global Grid:** `max-w-[1080px]` centered (`px-6 sm:px-10`). Applies uniformly to top nav, compact intro, split showcase, asymmetric sections, case studies, `/about`, and footer.
-- **Compact Top Intro (`/`):** Tight deadpan header (`pt-10 sm:pt-14 pb-10 sm:pb-12`) with `H1` (`Nethan Bagasbas`), 2-sentence bio (`max-w-[62ch]`), high-contrast click-to-copy email control, and quiet underlined external links so the interactive work showcase starts above the fold.
-- **Interactive Split Showcase (`/` desktop `lg+`):** `grid-cols-[340px_minmax(0,1fr)] gap-10 items-start`. Left column holds 3 hairline-separated interactive project rows; right column holds the live product stage frame (`--surface`, `rounded-[6px]`). Below `lg`, stacks cleanly as 3 vertical showcase entries.
-- **Asymmetric Ledgers (`Experience`, `Education`, `/about`, `/work/[slug]`):** `grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10` with sticky left-rail `14px` Geist Medium labels and borderless `1px`-divided static rows (zero hover wash on non-interactive text rows).
-- **Border Radius:** `6px` on showcase stage, diagram frame, and portrait frame; `4px` on inner screenshots and primary copy button.
+## 6. Components
 
-## 6. Component Specifications
+- **`Gateway.astro`:** full-screen `Sky` and `City` seen through a giant arch. Use with `<BaseLayout scene>`. Used on `/` and `/404`. Stars are masked out behind the navigation and title.
+- **`City.astro`:** the skyline and throne. `reflected` flips it for the footer pool.
+- **`ArchWindow.tsx`:** a lancet window holding one project's constellation, lit by its `.window` parent. Each new project needs a drawing in `src/data/project-stars.ts`; without one it falls back to an N.
+- **`Colonnade.tsx`:** an accessible tab list. Left and Right, `Home`, and `End` move between windows; the choice persists in history state. Below `64rem` it scrolls sideways, with the next window peeking in.
+- **`Course.astro`:** the river. The bends are computed from the number of stops, so adding one needs no redraw.
+- **`Pillars.astro`, `CopyEmail.astro`, `PageTitle.astro`:** shared across pages.
+- **Project artwork:** projects without a real interface screenshot use an original `960 × 540` SVG in `public/`. Each one sits on the same sky, clouds, and dark ground, with `--ink` linework, `--ruin-mid` fills, and `--star` for the one idea that matters. SVGs loaded as images cannot use site fonts or tokens, so they use `Georgia, serif` and literal color values.
+- **`Ambience.astro`:** optional background music, off by default and remembered per browser. The score in `src/scripts/ambience-score.ts` is original and generated live. Never replace it with game audio or an imitation of a game track. It is a sparse lament in B minor, which shares its notes with the constellation melody in D. Keep the silences, and avoid full major chords.
+- **`ReaderSky.astro`:** plays its melody only after a tap, with its own sound switch.
 
-- **Navigation:** Single non-sticky row aligned to `max-w-[1080px]` with a `1px` `--border` bottom hairline. Left: `nethangabrielb.dev` (`13.5px`, IBM Plex Mono, `--ink-secondary` hover `--ink`) linking to `/` so `Nethan Bagasbas` anchors the H1 without duplication. Right: `Work` and `About`.
-- **Interactive Split Work Showcase (`src/components/WorkShowcase.tsx`):**
-  - Hovering, clicking, or keyboard navigating (`Tab`, `ArrowUp`, `ArrowDown`, `Home`, `End`) selects a project immediately.
-  - Active row renders a `2px` `--ink` left bar, `--surface-hover` fill, and `--ink` title; clicking an active row (or `Read case study →`) navigates to `/work/[slug]`.
-  - Right stage pre-renders all three responsive `.webp` in-app UI screenshots with a `180ms ease-out` opacity crossfade (`prefers-reduced-motion` respected). Inner screenshot frames carry `1px solid var(--border-strong)` plus `shadow-[0_4px_20px_-8px_rgba(9,9,11,0.12)]` so bright white UI screens separate crisply from the `#F6F6F6` stage.
-- **Interactive SVG Architecture Diagram (`src/components/ArchitectureDiagram.tsx`, `/work/[slug]` only):**
-  - Right-angle orthographic SVG styled purely in monochrome light tokens.
-  - Active node inverts (`fill: var(--ink)`, text `fill: var(--bg)`); active paths use `1.5px` `var(--ink)`; unrelated edges dim to `20%` opacity; bottom readout sits on `#FFFFFF`.
+**Motion:** scrolling walks you through the gate, and one star falls on arrival. No looping ambient animation. Everything stops under `prefers-reduced-motion`, and browsers without scroll timelines get a still scene. Write `animation-timeline` rules as longhands: the CSS minifier folds the shorthand into a form browsers reject.
+
+### Writing
+
+- **Voice:** first person, plain sentences, one idea each. Atmosphere belongs in the scenery and the homepage introduction; project pages stay literal.
+- **Project subtitle:** the question or frustration that started the project, in Nethan’s words.
+- **Project summary:** starts with the project’s name and says what it does. Leave the stack to `archNote`, which lists up to four short items.
+- **Decision headings:** start with a verb and name the decision ("Keep a moving feed in order"), not a topic ("Performance").
+- **Captions and diagram details:** full sentences that say what to notice. Alt text says what is visible.
+- **Numbers:** give the conditions and the limits beside every measurement.
 
 ## 7. HARD BANS (Zero Tolerance)
 

@@ -3,9 +3,9 @@ import "@/styles/article.css";
 
 import { render } from "astro:content";
 
-import Arrow from "@/components/Arrow";
 import ArticleContents from "@/components/ArticleContents.astro";
 import NoteList from "@/components/NoteList.astro";
+import PageTitle from "@/components/PageTitle.astro";
 import ReaderSky from "@/components/ReaderSky.astro";
 import { type Article, publishedNotes, type Section, sections } from "@/data/notes";
 import { SITE } from "@/data/site";
@@ -38,29 +38,26 @@ const minutes = Math.max(1, Math.ceil((entry?.body?.trim().split(/\s+/).length ?
   kind={entry ? "Article" : "CollectionPage"} published={entry?.data.published}
   noindex={section === "blog" && !articles.length}
   description={entry?.data.description ?? description}>
-  <div class="mx-auto w-full max-w-[1080px] px-6 pt-10 sm:px-10 sm:pt-14">
-    {!entry && <section class="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
-      <div>
-        <h1 class="text-2xl font-medium tracking-tight sm:text-[1.625rem]">{title}</h1>
-        <a class="inline-link mt-3 inline-block text-sm" href="/rss.xml" data-astro-reload>Subscribe via RSS</a>
-      </div>
+  {entry ? (
+    <PageTitle title={title} class="[&_h1]:sm:text-[3.5rem]">
+      <p class="mt-4 text-ink-muted italic">
+        {entry.data.published && <><time datetime={entry.data.published}>{entry.data.published}</time>, </>}{minutes} min read
+      </p>
+    </PageTitle>
+  ) : (
+    <PageTitle title={title}><a class="inline-link mt-3" href="/rss.xml" data-astro-reload>Subscribe via RSS</a></PageTitle>
+  )}
+  <div class="mx-auto w-full max-w-[1080px] px-6 pt-10 sm:px-10">
+    {!entry && <div class="mx-auto max-w-[46rem]">
       {articles.length ? <NoteList notes={articles} expanded /> : (
-        <div>
+        <div class="text-center">
           <p class="text-ink-secondary">No blog posts yet.</p>
-          {hasNotes ? <a class="inline-link mt-2 inline-block" href="/notes/">Read the engineering notes <Arrow /></a>
-            : <a class="inline-link mt-2 inline-block" href="/work/">View projects <Arrow /></a>}
+          {hasNotes ? <a class="primary-link mt-2 inline-block" href="/notes/">Read the engineering notes</a>
+            : <a class="primary-link mt-2 inline-block" href="/work/">View projects</a>}
         </div>
       )}
-    </section>}
+    </div>}
     {entry && Content && <article class="[overflow-wrap:anywhere]">
-      <div class="max-w-[68ch]">
-        <a class="quiet-link text-sm" href={`/${section}/`}><Arrow back /> {label}</a>
-        <h1 class="mt-6 mb-5 text-[1.75rem] font-medium leading-[1.15] tracking-tight text-balance sm:text-4xl">{title}</h1>
-        <div class="flex flex-wrap items-baseline gap-x-4 text-sm text-ink-muted">
-          {entry.data.published && <time class="mono-data" datetime={entry.data.published}>{entry.data.published}</time>}
-          <span>{minutes} min read</span>
-        </div>
-      </div>
       <div class="mt-6 grid items-start gap-6 [reading-flow:grid-rows] lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-10">
         <aside class="contents lg:sticky lg:top-8 lg:col-start-2 lg:row-start-1 lg:block lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto">
           {headings.length > 1 && <ArticleContents headings={headings} />}
@@ -69,8 +66,8 @@ const minutes = Math.max(1, Math.ceil((entry?.body?.trim().split(/\s+/).length ?
         <div class="prose-decisions article-markdown min-w-0 max-w-[68ch] border-t border-border pt-8 lg:col-start-1 lg:row-start-1"><Content /></div>
       </div>
     </article>}
-    {entry && related.length > 0 && <section class="mt-12 max-w-[68ch] border-t border-border pt-6">
-      <h2 class="mb-4 text-sm font-medium">{section === "blog" ? "More from the blog" : "More engineering notes"}</h2>
+    {entry && related.length > 0 && <section class="mx-auto mt-20 max-w-[46rem]">
+      <h2 class="display mb-8 text-center text-[2rem]">{section === "blog" ? "More from the blog" : "More engineering notes"}</h2>
       <NoteList notes={related} />
     </section>}
   </div>

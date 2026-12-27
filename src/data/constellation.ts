@@ -1,5 +1,5 @@
 export const starLimit = 5;
-export const tones = ["#4469c4", "#8058ba", "#c2643c", "#117e83", "#bb5084"];
+export const tones = ["#8fa8ff", "#c09bf0", "#f0a07a", "#5fc4c0", "#f08cbe"];
 export const sites = 32;
 
 export type Point = { x: number; y: number };

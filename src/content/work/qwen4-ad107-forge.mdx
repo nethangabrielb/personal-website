@@ -5,7 +5,7 @@ title: Qwen4 AD107 Forge
 year: "2026"
 dateRange: Dec 2026
 subtitle: "Can my laptop run a 35B model with just 6 GB of VRAM?"
-summary: I adapted Basalt-Ada to run Qwen4-35B-A3B locally on a Windows laptop. The challenge was keeping enough of the model close to the GPU without forcing Windows to page memory to disk.
+summary: Qwen4 AD107 Forge adapts Basalt-Ada to run Qwen4-35B-A3B on a Windows laptop. It keeps the busiest parts of the model close to the GPU without forcing Windows to page memory to disk.
 archNote: C++ · CUDA · Python · Local inference
 stack: [C++, CUDA, Python, PowerShell, CMake, Basalt-Ada]
 links:
@@ -40,7 +40,7 @@ diagram:
     - { from: engine, to: ram }
 ---
 
-### What belongs in fast memory
+### Save fast memory for the busiest experts
 
 Qwen4-35B-A3B is a mixture-of-experts model. Each token uses only a subset of the expert weights. That makes it useful to keep frequently selected experts in VRAM, cache others in system RAM, and stream the separate Q8_0 Engram table from NVMe as needed. The baseline pack occupies 34.50 GiB on disk, including 20.27 GiB for the Engram.
 
@@ -48,7 +48,7 @@ A cache miss doesn’t always mean copying a whole expert to the GPU. On Basalt-
 
 <a href="https://github.com/KurrynDev13/Basalt-Ada" target="_blank" rel="noopener noreferrer">Basalt-Ada</a> is KurrynDev13’s Ada adaptation of Jesús Gulfo’s Basalt inference engine. It provides expert routing and speculative decoding. My baseline uses Unsloth’s quantized weights and RadixArk’s DFlash2 drafter. DFlash2 proposes several tokens for the target model to verify together. It uses memory that could otherwise hold experts, so its value depends on how much of each proposal survives verification.
 
-### What I changed
+### Patch the engine for Windows
 
 My work covers the Windows C++/CUDA patches, laptop-specific configurations, Python benchmark and telemetry tools, and PowerShell launchers. One patch makes the engine’s additional desktop RAM reservations configurable. The 64K profile keeps a 768 MiB host reserve, limits the checkpoint pool to 256 MiB and disables the conversation cache. That frees space for experts without removing the operating system’s reserve.
 
@@ -77,7 +77,7 @@ The figures below are my project measurements, not independent results. Both row
 
 The 16K run used `basalt-bench` with a 4,096-token prompt test and a separate 7,230-token structured fixture. Peak GPU temperature was 59°C. The 64K profile allows 65,536 tokens and processed about 57,700 tokens of C++, CUDA, and Markdown documentation in 9,216-token chunks. These are different prompt workloads. The structured peak is not a chat speed or a measure of time to first reply.
 
-### Choosing a 64K profile
+### Match the pack to the workload
 
 The four packs favor different workloads. In a separate comparison with 5.1–5.2 GiB free before launch, the baseline processed the long prompt fastest. SC117 led on chat, while Panda-1 led on structured output.
 
@@ -94,7 +94,7 @@ The four packs favor different workloads. In a separate comparison with 5.1–5.
 
 Generation speed alone can give the wrong ranking. On five coding prompts with the `xhigh` reasoning setting, Swift produced fewer tokens and finished in 131.77 seconds on average versus 148.41 for SC117. Only two Swift answers and one SC117 answer passed the automated tests. That small sample is a reason to measure correctness alongside time, not a general model ranking.
 
-### Stability and quality
+### Check quality as well as speed
 
 A separate tuned 16K evaluation passed 442 of 541 IFEval prompts under strict scoring (81.70%) and 727 of 834 individual instructions (87.17%). An eight-turn API stress test completed without a reported stall. At roughly 61K context, the model recalled the inserted text exactly at 10%, 50%, and 90% of the input. Three retrieval checks can’t establish reasoning quality across a long document.
 

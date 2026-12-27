@@ -23,40 +23,40 @@ primaryImage:
   srcSet: "/devlog-1-480.webp 480w, /devlog-1-768.webp 768w, /devlog-1.webp 960w"
   width: 960
   height: 503
-  alt: "DevLog Sessions Overview dashboard displaying logged coding time, category bar chart, and streak metrics"
-  caption: "Sessions Overview dashboard aggregating logged coding time, category distributions, and streaks."
+  alt: "DevLog’s Sessions Overview with logged coding time, a bar chart of categories, and streaks."
+  caption: "Sessions Overview adds up coding time by category and keeps track of streaks."
 gallery:
   - src: "/devlog-2.webp"
     srcSet: "/devlog-2-480.webp 480w, /devlog-2-768.webp 768w, /devlog-2.webp 960w"
     width: 960
     height: 498
-    alt: "DevLog DSA Tracker interface showing solved problems filtered by difficulty and algorithmic pattern"
-    caption: "DSA Tracker recording solved problems with difficulty and algorithmic pattern breakdowns."
+    alt: "DevLog’s DSA Tracker with solved problems filtered by difficulty and algorithmic pattern."
+    caption: "The DSA Tracker groups solved problems by difficulty and algorithmic pattern."
   - src: "/devlog-3.webp"
     srcSet: "/devlog-3-480.webp 480w, /devlog-3-768.webp 768w, /devlog-3.webp 960w"
     width: 960
     height: 501
-    alt: "DevLog Projects Overview dashboard showing tracked projects, logged hours, and status distribution"
-    caption: "Projects Overview summarizing active repositories, total logged time, and completed tasks."
+    alt: "DevLog’s Projects Overview with tracked projects, logged hours, and project statuses."
+    caption: "Projects Overview adds up active repositories, logged time, and completed tasks."
 diagram:
-  ariaLabel: "DevLog system architecture from React SPA through NestJS API to MongoDB and the in-process report scheduler"
+  ariaLabel: "How DevLog’s React client, NestJS API, and report scheduler reach MongoDB"
   nodes:
     - id: "client"
       label: "React SPA + TanStack Query"
       lines: ["React SPA +", "TanStack Query"]
-      detail: "Client queries share strict request/response DTOs from a workspace package, catching contract drift at compile time rather than runtime."
+      detail: "The client and API share request and response types from one workspace package, so a mismatch fails at compile time."
       col: 0
       row: 0
     - id: "api"
       label: "NestJS REST API"
       lines: ["NestJS", "REST API"]
-      detail: "Enforces JWT and Google OAuth 2.0 auth with scoped session guards before any telemetry write or aggregation query executes."
+      detail: "JWT and Google OAuth guards check the session before the API writes activity or runs a report query."
       col: 1
       row: 0
     - id: "mongo"
       label: "MongoDB"
       lines: ["MongoDB"]
-      detail: "Flexible document schemas fit heterogeneous activity logs (sessions, DSA problems, articles, snippets) without sparse relational join tables."
+      detail: "Sessions, DSA problems, articles, and snippets have different fields. Documents hold each one without sparse join tables."
       col: 2
       row: 0
     - id: "scheduler"
@@ -71,7 +71,7 @@ diagram:
       label: "Shared DTOs"
     - from: "api"
       to: "mongo"
-      label: "Telemetry"
+      label: "Activity"
     - from: "api"
       to: "scheduler"
       label: "Cron"
