@@ -5,15 +5,15 @@ interface Props {
 const { headings } = Astro.props;
 const topLevel = Math.min(...headings.map(({ depth }) => depth));
 ---
-<article-contents class="block min-w-0 border-t border-border pt-5 lg:mb-6 lg:pt-8">
+<article-contents class="block min-w-0 border-t-2 border-ink pt-4 lg:mb-8">
   <details>
-    <summary class="cursor-pointer text-sm font-medium marker:text-ink-muted">On this page</summary>
-    <nav aria-label="On this page" class="mt-4 max-h-[50dvh] overflow-y-auto py-1 lg:max-h-[max(6rem,calc(100dvh-24rem))]">
-      <ol class="border-l border-border">
+    <summary class="cursor-pointer py-2.5 font-bold marker:text-blue">On this page</summary>
+    <nav aria-label="On this page" class="mt-1 max-h-[50dvh] overflow-y-auto py-1 lg:max-h-[max(6rem,calc(100dvh-24rem))]">
+      <ol>
         {headings.map(({ depth, slug, text }) => (
           <li>
             <a href={`#${slug}`} class:list={[
-              "-ml-px block border-l border-transparent py-1.5 pr-2 text-[0.84375rem] leading-5 text-ink-secondary outline-offset-[-2px] hover:text-ink aria-[current=location]:border-ink aria-[current=location]:font-medium aria-[current=location]:text-ink",
+              "block border-l-4 border-line py-2 pr-2 text-[0.95rem] leading-5 no-underline outline-offset-[-3px] hover:underline aria-[current=location]:border-blue aria-[current=location]:font-bold",
               depth > topLevel ? "pl-7" : "pl-4",
             ]}>{text}</a>
           </li>

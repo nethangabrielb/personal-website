@@ -1,28 +1,22 @@
 ---
-import ArchWindow from "@/components/ArchWindow";
 import PageTitle from "@/components/PageTitle.astro";
+import ProjectCard from "@/components/ProjectCard.astro";
 import { projectDirectory } from "@/data/projects";
 import { SITE } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
-const projects = (await projectDirectory()).sort((a, b) =>
-  parseInt(b.year) - parseInt(a.year) || a.title.localeCompare(b.title));
+const projects = await projectDirectory();
 ---
 <BaseLayout kind="CollectionPage" title={`Software projects and case studies — ${SITE.name}`}
   description="Explore Nethan Bagasbas’s software projects, from Git dependency analysis and local AI inference to full-stack web applications. Includes source code and case studies."
   canonicalPath="/work/">
-  <PageTitle title="Projects" />
-  <ul class="mx-auto mt-12 grid max-w-[1200px] grid-cols-2 gap-x-4 gap-y-14 px-6 sm:px-10 md:grid-cols-4 md:gap-x-8">
-    {projects.map((item) => (
-      <li class="window relative text-center">
-        <div class="mx-auto max-w-44"><ArchWindow slug={item.slug} /></div>
-        <h2 class="display mt-5 text-[1.6rem] text-ink">{item.path ? <a class="hover:text-star after:absolute after:inset-0" href={item.path}>{item.title}</a> : item.title}</h2>
-        <p class="mt-1 text-ink-muted italic">{item.year}</p>
-        <p class="mt-2 leading-snug text-ink-secondary text-balance">{item.subtitle}</p>
-        <div class="relative mt-2 inline-flex flex-wrap justify-center gap-x-5">
-          {item.links.map(({ label, href }) => <a class="inline-link" href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}
-        </div>
-      </li>
+  <PageTitle title="Projects">
+    <p class="mt-5 max-w-[46ch] text-xl">Web apps, developer tools and AI systems. Most have a page on how they work.</p>
+  </PageTitle>
+  <div class="section grid gap-x-[5vw] gap-y-16 min-[821px]:grid-cols-2">
+    {projects.map(({ path, title, subtitle, archNote, image, links }) => (
+      <ProjectCard level={2} title={title} text={subtitle} note={archNote} image={image}
+        links={path ? [{ label: "How it works", href: path }, ...links] : links} />
     ))}
-  </ul>
+  </div>
 </BaseLayout>

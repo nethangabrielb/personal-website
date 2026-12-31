@@ -1,0 +1,40 @@
+---
+import { SITE } from "@/data/site";
+
+interface Props { hero?: boolean; hasArticles: boolean }
+const { hero, hasArticles } = Astro.props;
+const path = Astro.url.pathname;
+const items = [
+  { label: "Experience", href: "/#experience" },
+  { label: "Work", href: "/#work", active: path.startsWith("/work") },
+  ...(hasArticles ? [{ label: "Articles", href: "/notes/", active: /^\/(notes|blog)\b/.test(path) }] : []),
+  { label: "About", href: "/#about", active: path.startsWith("/about") },
+  { label: "Contact", href: "#contact" },
+];
+---
+<nav aria-label="Main" class:list={{ "over-hero": hero }}>
+  <a class="name" href="/" aria-current={path === "/" ? "page" : undefined}>{SITE.name}</a>
+  {items.map(({ label, href, active }) => <a href={href} aria-current={active ? "true" : undefined}>{label}</a>)}
+  <a class="resume" href={SITE.resumeUrl} target="_blank" rel="noopener noreferrer">Resume</a>
+</nav>
+
+<style>
+  /* Sits on the coloured band that opens every page. */
+  nav {
+    position: absolute; inset: 0 0 auto; z-index: 1;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px;
+    padding: 20px var(--gutter); color: #fff;
+  }
+  .over-hero { padding-inline: var(--hero-left) max(5vw, 20px); }
+  a { padding-block: 10px; text-decoration: none; }
+  a:hover, [aria-current="true"] { text-decoration: underline; }
+  .name { margin-right: auto; font-size: 1.125rem; font-weight: 700; }
+
+  @media (width <= 820px) {
+    nav { justify-content: space-between; gap: 0 6px; font-size: 0.95rem; }
+    .name { order: -2; }
+    .resume { order: -1; }
+    /* Name and resume take the first row, the sections the second. */
+    nav::before { content: ""; width: 100%; }
+  }
+</style>

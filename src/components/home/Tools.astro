@@ -1,0 +1,31 @@
+---
+import ProjectCard from "@/components/ProjectCard.astro";
+import { ORCHESTRATE_DEMO, projectImage, publishedWork, REDLINE, VESPER } from "@/data/projects";
+
+const studies = new Map((await publishedWork()).map(({ id, data }) => [id, data]));
+const radius = studies.get("diff-radius");
+---
+<section id="tools" class="section">
+  <h2>More tools I’ve made</h2>
+  <div class="mt-11 grid gap-x-[5vw] gap-y-14 min-[821px]:grid-cols-2">
+    {radius && <ProjectCard title="DiffRadius"
+      text="Shows what a code change might break, by mapping every file that depends on the ones you edited."
+      note="For JavaScript and TypeScript projects" image={radius.gallery[0] ?? projectImage(radius)}
+      links={[
+        { label: "Get DiffRadius", href: "https://nethangabrielb.github.io/diff-radius/" },
+        { label: "How it works", href: "/work/diff-radius/" },
+        { label: "Code", href: radius.sourceUrl },
+      ]} />}
+    <ProjectCard title="Pi Orchestrate"
+      text="Lets a strong AI model plan and review the work while a cheaper one makes the edits."
+      note="For the Pi coding agent" image={ORCHESTRATE_DEMO}
+      links={[
+        { label: "Get Pi Orchestrate", href: "https://www.npmjs.com/package/@nethangabrielb/pi-orchestrate" },
+        { label: "How it works", href: "/work/pi-orchestrate/" },
+        { label: "Code", href: "https://github.com/nethangabrielb/pi-orchestrate" },
+      ]} />
+    {[REDLINE, VESPER].map(({ title, subtitle, archNote, image, links }) =>
+      <ProjectCard title={title} text={subtitle} note={archNote} image={image} links={links} />)}
+  </div>
+  <p class="links"><a href="/work/">See every project</a></p>
+</section>

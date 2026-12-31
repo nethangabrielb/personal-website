@@ -8,14 +8,13 @@ interface Props {
 const { shot, eager } = Astro.props;
 ---
 <figure>
-  <a href={shot.src} data-astro-reload class="block cursor-zoom-in border border-border-strong bg-surface p-2 sm:p-3">
+  <a href={shot.src} data-astro-reload class="block cursor-zoom-in">
     <img
-      src={shot.src} srcset={shot.srcSet}
-      sizes="(min-width: 1080px) 950px, (min-width: 640px) calc(100vw - 128px), calc(100vw - 80px)"
+      src={shot.src} srcset={shot.srcSet} sizes="(min-width: 1440px) 1296px, 90vw"
       width={shot.width} height={shot.height} alt={shot.alt}
       loading={eager ? "eager" : "lazy"} decoding={eager ? "sync" : "async"}
-      class="block w-full h-auto "
+      class="block h-auto w-full border border-line"
     />
   </a>
-  <figcaption class="mt-3 mx-auto max-w-[60ch] text-center text-ink-secondary italic text-ink-muted">{shot.caption}</figcaption>
+  <figcaption class="note mt-3">{shot.caption}</figcaption>
 </figure>

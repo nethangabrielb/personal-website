@@ -1,0 +1,15 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+import ScaleBar from "@/components/ScaleBar.astro";
+
+interface Props { data: NonNullable<CollectionEntry<"work">["data"]["benchmark"]> }
+const { data } = Astro.props;
+---
+<figure>
+  <ScaleBar value={`${Math.round(data.conversation)} tokens a second`} text="in a normal chat, on my laptop"
+    amount={data.conversation / data.structured * 100}
+    now={`Conversation, ${data.conversation}`} before={`Peak structured decoding, ${data.structured}`}
+    label={`${data.conversation} tokens a second in conversation, beside a peak of ${data.structured} for structured decoding`} />
+  <figcaption class="note mt-5">{data.model} with {data.context} context, on {data.hardware} and {data.host}. Local measurements on Windows 11 with NVMe streaming. Workloads and configurations below.</figcaption>
+</figure>

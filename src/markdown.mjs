@@ -3,7 +3,7 @@ import katex from "katex";
 
 function equation(value, displayMode) {
   const html = katex.renderToString(value, {
-    displayMode, throwOnError: false, trust: false, maxSize: 20, errorColor: "#A9ABC0",
+    displayMode, throwOnError: false, trust: false, maxSize: 20, errorColor: "#4A5070",
   });
   return { type: "html", value: html };
 }
@@ -46,7 +46,7 @@ export const markdown = {
       element: {
         filter: ["table"],
         visit(node, ctx) {
-          ctx.wrapNode(node, { type: "element", tagName: "div", properties: { className: ["table-scroll"] }, children: [] });
+          ctx.wrapNode(node, { type: "element", tagName: "div", properties: { className: ["table-scroll"], tabIndex: 0 }, children: [] });
         },
       },
     }],

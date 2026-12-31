@@ -1,15 +1,27 @@
 ---
-import type { Article } from "@/data/notes";
+import type { NoteLink } from "@/data/notes";
 
-interface Props { notes: Article[]; expanded?: boolean }
-const { notes, expanded } = Astro.props;
+interface Props { notes: NoteLink[]; level?: 2 | 3 }
+const { notes, level = 2 } = Astro.props;
+const Heading = `h${level}` as "h2" | "h3";
 ---
-<ul class="divide-y divide-border border-y border-border">
-  {notes.map(({ collection, id, data }) => (
-    <li class="py-6 text-center">
-      <a class="display inline-block text-[1.6rem] text-balance hover:text-star [overflow-wrap:anywhere] sm:text-[1.9rem]" href={`/${collection}/${id}/`}>{data.title}</a>
-      {expanded && <p class="mx-auto mt-2 max-w-[56ch] text-ink-secondary text-pretty">{data.description}</p>}
-      {data.published && <time class="mt-1 block text-ink-muted italic" datetime={data.published}>{data.published}</time>}
+<ul>
+  {notes.map(({ href, title, description, published }) => (
+    <li>
+      <Heading><a href={href}>{title}</a></Heading>
+      <div>
+        <p>{description}</p>
+        {published && <time class="note mt-2 block" datetime={published}>{published}</time>}
+      </div>
     </li>
   ))}
 </ul>
+
+<style>
+  li { display: grid; gap: 6px 5vw; padding-block: 24px; border-top: 2px solid currentColor; }
+  h2, h3 { font-size: clamp(1.25rem, 2.2vw, 1.7rem); font-weight: 700; font-stretch: 100%; letter-spacing: 0; line-height: 1.18; overflow-wrap: anywhere; }
+  a { text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  p { max-width: 58ch; }
+  @media (width > 820px) { li { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }
+</style>

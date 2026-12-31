@@ -1,0 +1,29 @@
+---
+// A result drawn to scale: the whole bar is the starting point, the yellow part is what is left.
+interface Props {
+  value: string; text: string;
+  /** Percentages of the full bar. `maybe` is the uncertain part, drawn hatched. */
+  amount: number; maybe?: number;
+  now: string; before: string; label: string;
+}
+const { value, text, amount, maybe, now, before, label } = Astro.props;
+---
+<div class="scale">
+  <p><b>{value}</b>{text}</p>
+  <div class="bar" role="img" aria-label={label}>
+    <i style={`width:${amount}%`}></i>
+    {maybe && <i class="maybe" style={`left:${amount}%;width:${maybe}%`}></i>}
+  </div>
+  <div class="ends"><span>{now}</span><span>{before}</span></div>
+</div>
+
+<style>
+  .scale + .scale { margin-top: 44px; }
+  p { font-size: clamp(1.1rem, 1.8vw, 1.5rem); font-weight: 600; line-height: 1.25; }
+  b { display: block; margin-bottom: 4px; font-size: clamp(2.7rem, 7vw, 6rem); font-weight: 800; font-stretch: 112%; letter-spacing: -0.025em; line-height: 1; }
+  .bar { position: relative; height: clamp(60px, 7vw, 96px); margin-top: 16px; background: var(--blue); }
+  i { position: absolute; inset-block: 0; left: 0; background: var(--mine); }
+  .maybe { background: repeating-linear-gradient(135deg, var(--mine) 0 6px, var(--blue) 6px 12px); }
+  .ends { display: flex; justify-content: space-between; gap: 16px; margin-top: 10px; font-weight: 700; }
+  .ends span + span { text-align: right; }
+</style>

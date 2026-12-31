@@ -1,0 +1,87 @@
+---
+import { SITE } from "@/data/site";
+
+const ticks = [1, 2, 3, 4];
+---
+<!-- The hero is a time axis. Its width is 5.3 seconds, and the yellow edge is 0.277 of them (5.2264%). -->
+<load-race class="hero">
+  <i class="before"></i><i class="now"></i>
+  <h1>I build fast, reliable software.</h1>
+  <p class="who"><b>I’m Nethan, a full-stack web developer.</b> I work with TypeScript, React, Next.js, Node.js and PostgreSQL, remotely from the Philippines.</p>
+  <p class="actions">
+    <a class="btn btn-light" href={SITE.resumeUrl} target="_blank" rel="noopener noreferrer">Get my resume</a>
+    <a class="plain" href={`mailto:${SITE.email}`}>Email me</a>
+  </p>
+  <div class="proof">
+    <button type="button" class="btn btn-outline">Play it at real speed</button>
+    <p>This screen is 5.3 seconds wide. The yellow edge is 0.28 seconds. That’s the difference I made to one page’s loading time.</p>
+  </div>
+  <div class="axis" aria-hidden="true">
+    <span class="first">0.28 s now</span>
+    {ticks.map((second) => <span class="tick" style={`left:${second / 5.3 * 100}%`}>{second}</span>)}
+    <span class="last">5.3 s before</span>
+  </div>
+</load-race>
+
+<script>
+  class LoadRace extends HTMLElement {
+    private frame = 0;
+
+    connectedCallback() {
+      const button = this.querySelector("button")!;
+      button.onclick = () => {
+        this.classList.add("run");
+        button.disabled = true;
+        const start = performance.now();
+        const tick = (now: number) => {
+          const seconds = Math.max(0, now - start) / 1000;
+          if (seconds < 5.3) {
+            button.textContent = `Still loading, ${seconds.toFixed(1)} s`;
+            this.frame = requestAnimationFrame(tick);
+            return;
+          }
+          this.classList.remove("run");
+          button.disabled = false;
+          button.textContent = "Play it again";
+        };
+        this.frame = requestAnimationFrame(tick);
+      };
+    }
+
+    disconnectedCallback() { cancelAnimationFrame(this.frame); }
+  }
+  customElements.define("load-race", LoadRace);
+</script>
+
+<style>
+  .hero {
+    position: relative; isolation: isolate; display: flex; flex-direction: column;
+    min-height: max(94svh, 660px);
+    padding: var(--nav) max(5vw, 20px) 58px var(--hero-left);
+    background: var(--deep); color: #fff;
+  }
+  i { position: absolute; inset: 0; z-index: -1; background: var(--blue); transform-origin: 0 0; }
+  .now { right: auto; width: var(--now); background: var(--mine); }
+  .run .before { animation: load 5.3s linear; }
+  .run .now { animation: load 0.277s linear; }
+  @keyframes load { from { transform: scaleX(0); } }
+
+  h1 { margin-top: auto; font-size: clamp(3rem, 7.7vw, 7.2rem); line-height: 1.02; }
+  .who { max-width: 46ch; margin-top: 20px; font-size: clamp(1.1rem, 1.75vw, 1.5rem); line-height: 1.4; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin-top: 26px; font-weight: 700; }
+  .plain { padding-block: 13px; }
+  .proof { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 40px; margin-block: clamp(28px, 5vh, 56px) auto; }
+  .proof p { max-width: 43ch; }
+  .proof .btn:hover { background: #fff; color: var(--ink); box-shadow: none; }
+  .proof .btn:disabled { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px currentColor; }
+
+  .axis { position: absolute; inset: auto 0 0; height: 42px; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+  span { position: absolute; bottom: 0; height: 42px; padding: 10px 0 0 7px; white-space: nowrap; }
+  .tick { border-left: 1px solid rgb(255 255 255 / 50%); }
+  .first, .last { font-weight: 700; }
+  .first { left: var(--now); }
+  .last { right: max(12px, 1vw); }
+
+  @media (width <= 640px) { .tick { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .run i { animation: none; } }
+</style>

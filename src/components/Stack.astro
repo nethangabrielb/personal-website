@@ -1,0 +1,14 @@
+---
+import { STACK } from "@/data/site";
+---
+<ul class="ledger mt-9">
+  {STACK.map(({ category, items, used }) => (
+    <li>
+      <h3>{category}</h3>
+      <div>
+        <p class="text-[1.1rem] font-semibold">{items}</p>
+        <p class="note mt-2">{used}</p>
+      </div>
+    </li>
+  ))}
+</ul>

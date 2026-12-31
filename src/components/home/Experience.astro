@@ -1,0 +1,14 @@
+---
+import { EXPERIENCE } from "@/data/site";
+---
+<section id="experience" class="section">
+  <h2>Experience</h2>
+  <ul class="ledger mt-9">
+    {EXPERIENCE.map(({ title, period, points }) => (
+      <li>
+        <div><h3>{title}</h3><p class="mt-0.5 text-soft">{period}</p></div>
+        <ul class="space-y-2">{points.map((point) => <li>{point}</li>)}</ul>
+      </li>
+    ))}
+  </ul>
+</section>

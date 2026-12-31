@@ -1,0 +1,91 @@
+---
+import CacheSession from "@/components/home/CacheSession.astro";
+import Links from "@/components/Links.astro";
+import ScaleBar from "@/components/ScaleBar.astro";
+
+const old = Array(7).fill("old");
+const pictures = [
+  {
+    title: "Normally, everything gets resent", text: "The conversation grows, and so does the bill.",
+    label: "Nine blocks of work are sent to the AI and none are on your disk",
+    sent: Array(9).fill("new"), disk: [],
+  },
+  {
+    title: "VCTX puts old work away", text: "It saves the originals on your disk and leaves a short note in their place.",
+    label: "One thin note and two recent blocks are sent to the AI, and seven old blocks are on your disk",
+    sent: ["tag", "new", "new"], disk: old,
+  },
+  {
+    title: "Nothing is lost", text: "When the agent needs an old log, it asks and gets the original, word for word.",
+    label: "One old block has been copied from your disk back to the AI",
+    sent: ["tag", "new", "new", "got"], disk: old.with(3, "got"),
+  },
+];
+---
+<section id="vctx" class="section">
+  <div class="split items-end">
+    <h2>VCTX, a memory add-on for AI coding agents</h2>
+    <div class="space-y-3">
+      <p class="lead">The AI behind a coding agent forgets everything between requests. So the agent resends the whole conversation each time: every file, every log, every command. You pay for all of it, again and again.</p>
+      <p class="lead">VCTX is an open-source plugin I built to fix that. It works with Pi, Oh My Pi and OpenCode.</p>
+    </div>
+  </div>
+  <Links links={[
+    { label: "VCTX website", href: "https://vctx.nethangabrielb.dev/" },
+    { label: "How it works", href: "/work/pi-vctx/" },
+    { label: "Code, 43 stars on GitHub", href: "https://github.com/nethangabrielb/vctx" },
+    { label: "3,538 npm downloads in 30 days", href: "https://www.npmjs.com/package/pi-vctx" },
+  ]} />
+
+  <div class="how">
+    {pictures.map(({ title, text, label, sent, disk }) => (
+      <div>
+        <div class="picture" role="img" aria-label={label}>
+          <div><span>Sent to the AI</span><div class="pile">{sent.map((kind) => <i class={kind}></i>)}</div></div>
+          <div><span>On your disk</span><div class="pile">{disk.map((kind) => <i class={kind}></i>)}</div></div>
+        </div>
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </div>
+    ))}
+  </div>
+
+  <div class="split why items-end">
+    <h3 class="display-sm">Half the tokens, and up to 35% off the bill</h3>
+    <p class="lead">AI companies charge by the token, a small piece of text. To see what VCTX would save me, I replayed a week of my own work through it: 29 real sessions and 3,247 requests.</p>
+  </div>
+  <div class="mt-12">
+    <ScaleBar value="150 million" text="fewer tokens when I replayed that week" amount={49.5}
+      now="VCTX, 47,000 per request" before="Default, 95,000"
+      label="With VCTX the average request sends 47,000 tokens instead of 95,000" />
+    <ScaleBar value="$83 to $112" text="estimated savings on a $323 bill" amount={65.3} maybe={9.1}
+      now="VCTX, $211 to $240" before="Default, $323"
+      label="With VCTX the estimated bill is 211 to 240 dollars instead of 323" />
+    <ScaleBar value="70% smaller" text="in a single step, in a live session" amount={30.35}
+      now="After, 77,243 tokens" before="Before, 254,493"
+      label="In a live session one step cut the prompt from 254,493 tokens to 77,243" />
+  </div>
+  <p class="note mt-7 max-w-[78ch]">The first two are estimates from the replay, not an invoice. Tokens don’t count looking up old results; the dollar range does, from rarely to often. Sessions of 100 requests or more saved 29 to 38%, while short ones can cost more. The live session used an earlier version. None of this measures answer quality.</p>
+  <Links links={[{ label: "Read the full benchmark", href: "https://github.com/nethangabrielb/vctx/blob/HEAD/bench/BENCHMARK.md" }]} />
+
+  <div class="split why items-end">
+    <h3 class="display-sm">Why not just delete old text?</h3>
+    <p class="lead">Because it can cost more. Text the AI has already seen is cheap to resend, but change one line and everything after it is full price again. VCTX waits until a cut pays for itself. Run a session and compare.</p>
+  </div>
+  <CacheSession />
+</section>
+
+<style>
+  .why { margin-top: clamp(72px, 9vw, 120px); }
+  .how { display: grid; gap: 36px clamp(20px, 3.4vw, 48px); margin-top: 44px; }
+  .how h3 { margin-top: 18px; }
+  .how p { max-width: 36ch; margin-top: 6px; }
+  .picture { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  span { font-size: 0.9rem; font-weight: 600; }
+  .pile { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; height: 190px; margin-top: 8px; padding: 8px; background: var(--ground); }
+  i { height: 15px; background: var(--blue); }
+  .old { background: var(--pale); }
+  .got { background: var(--mine); }
+  .tag { order: -1; height: 7px; background: var(--mine); }
+  @media (width > 820px) { .how { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

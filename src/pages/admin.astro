@@ -1,16 +1,14 @@
 ---
-import "@fontsource-variable/cormorant";
-import "@fontsource-variable/eb-garamond";
-import "@fontsource-variable/eb-garamond/wght-italic.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@/styles/global.css";
 import "@/styles/article.css";
 
+import { Font } from "astro:assets";
+
 import Arrow from "@/components/Arrow";
 import { formats } from "@/scripts/format";
 
-const primary = "inline-flex items-center justify-center rounded-[4px] bg-ink px-3 py-1.5 text-[0.84375rem] font-medium text-bg transition-[opacity,transform] duration-150 ease-out hover:opacity-85 active:scale-[0.96] motion-reduce:active:scale-100";
 const filters = [
   ["", "All posts"], ["Draft", "Drafts"], ["Published", "Published"], ["Scheduled", "Scheduled"],
 ];
@@ -21,55 +19,55 @@ const filters = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#0b1030" />
+    <Font cssVariable="--font-archivo" preload />
     <title>Writing studio | Nethan Bagasbas</title>
   </head>
-  <body class="mx-auto max-w-[1080px] px-6 pb-16 sm:px-10">
-    <header>
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border py-5">
-        <a class="font-mono text-xs text-ink-secondary transition-colors duration-150 hover:text-ink sm:text-[0.84375rem]" href="/">nethangabrielb.dev</a>
-        <nav aria-label="Studio" class="flex items-baseline gap-3 text-sm leading-6 sm:gap-6">
-          <a class="quiet-link" href="/notes/">Notes</a>
-          <a class="quiet-link" href="/blog/">Blog</a>
-          <button hidden id="logout" class="quiet-link">Sign out</button>
-        </nav>
-      </div>
+  <body>
+    <header class="flex flex-wrap items-center justify-between gap-x-6 bg-ink px-(--gutter) py-3 text-white">
+      <a class="text-lg font-bold quiet" href="/">Nethan Bagasbas</a>
+      <nav aria-label="Studio" class="flex items-center gap-6">
+        <a class="quiet" href="/notes/">Notes</a>
+        <a class="quiet" href="/blog/">Blog</a>
+        <button hidden id="logout" class="quiet">Sign out</button>
+      </nav>
     </header>
-    <main class="pt-10 sm:pt-14">
+    <main class="px-(--gutter) pt-10 pb-24 sm:pt-14">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <h1 id="heading" tabindex="-1" class="display text-[2.25rem] outline-none">Writing studio</h1>
-        <button hidden id="new" class={primary}>New post</button>
+        <h1 id="heading" tabindex="-1" class="text-[clamp(2.2rem,5vw,3.6rem)] outline-none">Writing studio</h1>
+        <button hidden id="new" class="btn">New post</button>
       </div>
-      <p role="status" id="status" class="mt-3 max-w-[64ch] text-sm text-ink-secondary empty:mt-0">Checking access…</p>
-      <a id="login" hidden class:list={[primary, "mt-5"]} href="/admin/api/login">Sign in with GitHub</a>
+      <p role="status" id="status" class="mt-3 max-w-[64ch] text-soft empty:mt-0">Checking access…</p>
+      <a id="login" hidden class="btn mt-5" href="/admin/api/login">Sign in with GitHub</a>
 
       <section id="library" hidden aria-label="Posts" class="mt-8">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 pb-4 text-[0.84375rem]">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 pb-4">
           <fieldset id="filter" class="flex min-w-0 flex-wrap gap-x-4 gap-y-1 sm:gap-x-6">
             <legend class="sr-only">Filter by publication status</legend>
             {filters.map(([value, label]) => (
               <label class="relative cursor-pointer">
                 <input class="peer sr-only" type="radio" name="status" value={value} checked={!value} />
-                <span class="block py-1 text-ink-secondary hover:text-ink peer-checked:font-medium peer-checked:text-ink peer-checked:underline peer-checked:underline-offset-4 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">{label}</span>
+                <span class="block py-2.5 text-soft hover:text-ink peer-checked:font-bold peer-checked:text-ink peer-checked:underline peer-checked:decoration-blue peer-checked:decoration-4 peer-checked:underline-offset-6 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2">{label}</span>
               </label>
             ))}
           </fieldset>
-          <button id="backup" class="inline-link">Export writing</button>
+          <button id="backup" class="action">Export writing</button>
         </div>
-        <ul id="posts" class="divide-y divide-border border-t border-border"></ul>
-        <p id="empty" hidden class="py-8 text-ink-secondary">No posts in this view.</p>
+        <ul id="posts" class="divide-y-2 divide-ink border-y-2 border-ink"></ul>
+        <p id="empty" hidden class="py-8 text-soft">No posts in this view.</p>
         <template id="post-row">
-          <li class="group relative grid items-baseline gap-2 py-6 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
-            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[0.84375rem] text-ink-secondary sm:flex-col">
-              <span data-state></span>
-              <time class="mono-data text-ink-muted"></time>
+          <li class="group relative grid items-baseline gap-2 py-6 hover:bg-ground sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
+            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 sm:flex-col">
+              <span data-state class="font-bold"></span>
+              <time class="text-[0.95rem] text-soft"></time>
             </div>
             <div class="min-w-0 [overflow-wrap:anywhere]">
               <div class="flex items-baseline justify-between gap-5">
-                <h2 class="min-w-0"><button type="button" class="primary-link text-left after:absolute after:inset-0 group-hover:decoration-ink"></button></h2>
-                <span aria-hidden="true" class="shrink-0 text-[0.84375rem] text-ink-secondary group-hover:text-ink">Edit <Arrow /></span>
+                <h2 class="min-w-0 text-[1.4rem] font-bold tracking-normal [font-stretch:100%]"><button type="button" class="text-left after:absolute after:inset-0 group-hover:underline"></button></h2>
+                <span aria-hidden="true" class="shrink-0 pr-2 font-bold">Edit <Arrow /></span>
               </div>
-              <p data-description class="mt-1 line-clamp-2 max-w-[64ch] text-[0.9375rem] text-ink-secondary"></p>
-              <p data-section class="mt-2 text-[0.84375rem] text-ink-muted"></p>
+              <p data-description class="mt-1 line-clamp-2 max-w-[64ch] "></p>
+              <p data-section class="note mt-2"></p>
             </div>
           </li>
         </template>
@@ -77,56 +75,56 @@ const filters = [
 
       <form hidden id="editor" class="mt-6">
         <fieldset class="min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-b border-border pb-5 text-[0.84375rem]">
-            <button type="button" id="back" class="quiet-link"><Arrow back /> All posts</button>
+          <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-b-2 border-ink pb-5">
+            <button type="button" id="back" class="action"><Arrow back /> All posts</button>
             <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <button type="button" id="preview" class="inline-link">Preview</button>
-              <button type="button" id="save" class="inline-link">Save draft</button>
-              <button class={primary} id="publish">Publish</button>
+              <button type="button" id="preview" class="action">Preview</button>
+              <button type="button" id="save" class="action">Save draft</button>
+              <button class="btn" id="publish">Publish</button>
             </div>
           </div>
-          <div class="grid min-w-0 items-start gap-10 pt-8 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-10">
+          <div class="grid min-w-0 items-start gap-10 pt-8 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-14">
             <div class="grid min-w-0 gap-7">
-              <label>Title<input name="title" required maxlength="180" class="text-xl font-medium tracking-tight sm:text-2xl" /></label>
+              <label>Title<input name="title" required maxlength="180" class="text-2xl font-bold" /></label>
               <label>Description<textarea name="description" required rows="2" maxlength="400"></textarea></label>
               <div class="min-w-0">
-                <label for="body">Article <span class="font-normal text-ink-muted">(Markdown)</span></label>
-                <div class="mt-2 rounded-[4px] border border-border-strong">
-                  <div id="formatting" role="group" aria-label="Format article" class="flex flex-wrap gap-x-1 border-b border-border bg-surface px-2 py-1 text-[0.84375rem]">
+                <label for="body">Article <span class="font-normal text-soft">(Markdown)</span></label>
+                <div class="mt-2 border-2 border-ink">
+                  <div id="formatting" role="group" aria-label="Format article" class="flex flex-wrap gap-x-1 border-b-2 border-ink bg-ground px-2 py-1 text-[0.95rem]">
                     {Object.entries(formats).map(([action, label]) => (
                       <button type="button" data-format={action} class:list={[
-                        "rounded-[4px] px-2 py-1.5 text-ink-secondary hover:bg-surface-hover hover:text-ink",
-                        { "font-semibold": action === "bold", italic: action === "italic" },
+                        "min-h-11 px-2.5 hover:bg-ink hover:text-white",
+                        { "font-bold": action === "bold", italic: action === "italic" },
                       ]}>{label}</button>
                     ))}
                   </div>
                   <textarea id="body" name="body" required rows="15" aria-describedby="markdown-help"></textarea>
                 </div>
-                <p id="markdown-help" class="mt-2 text-[0.84375rem] text-ink-muted">Select text or choose a format to insert an example. Use $…$ for inline math or $$ on separate lines for an equation.</p>
+                <p id="markdown-help" class="note mt-2 max-w-none">Select text or choose a format to insert an example. Use $…$ for inline math or $$ on separate lines for an equation.</p>
               </div>
-              <div class="flex flex-wrap items-baseline gap-x-5 gap-y-3 text-[0.84375rem]">
-                <label class="inline-link cursor-pointer focus-within:outline-2 focus-within:outline-offset-2">Insert image<input class="sr-only" type="file" id="upload" accept="image/png,image/jpeg,image/webp" /></label>
-                <details><summary class="quiet-link cursor-pointer">Image library</summary><div id="gallery" class="mt-3 flex flex-wrap gap-3"></div></details>
-                <p class="basis-full text-ink-muted">You can also drop an image into the article.</p>
+              <div class="flex flex-wrap items-baseline gap-x-5 gap-y-3">
+                <label class="action focus-within:outline-3 focus-within:outline-offset-2">Insert image<input class="sr-only" type="file" id="upload" accept="image/png,image/jpeg,image/webp" /></label>
+                <details><summary class="action">Image library</summary><div id="gallery" class="mt-3 flex flex-wrap gap-3"></div></details>
+                <p class="note basis-full">You can also drop an image into the article.</p>
               </div>
             </div>
-            <div class="grid min-w-0 gap-6 border-t border-border pt-8 lg:border-0 lg:pt-0">
+            <div class="grid min-w-0 gap-6 border-t-2 border-ink pt-8 lg:border-0 lg:pt-0">
               <label>Section<select name="section"><option value="blog">Blog</option><option value="notes">Engineering notes</option></select></label>
               <label>URL slug<input name="slug" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="my-first-post" /></label>
               <label>Publication date (UTC)<input id="date" name="published" type="date" /></label>
-              <label>Search title <span class="font-normal text-ink-muted">(optional)</span><input name="seoTitle" maxlength="180" /></label>
+              <label>Search title <span class="font-normal text-soft">(optional)</span><input name="seoTitle" maxlength="180" /></label>
               <label>Previous drafts<select id="history"></select></label>
-              <div class="flex flex-wrap items-start gap-x-5 gap-y-3 border-t border-border pt-5 text-[0.84375rem] lg:flex-col">
-                <button type="button" id="export" class="inline-link">Download Markdown</button>
-                <button type="button" id="unpublish" class="inline-link">Unpublish</button>
-                <button type="button" id="delete" class="inline-link">Delete draft</button>
+              <div class="flex flex-wrap items-start gap-x-5 gap-y-1 border-t-2 border-ink pt-4 lg:flex-col">
+                <button type="button" id="export" class="action">Download Markdown</button>
+                <button type="button" id="unpublish" class="action">Unpublish</button>
+                <button type="button" id="delete" class="action">Delete draft</button>
               </div>
             </div>
           </div>
         </fieldset>
       </form>
-      <dialog class="m-auto h-[90dvh] w-[min(94vw,800px)] rounded-[6px] p-5 backdrop:bg-black/30">
-        <form method="dialog" class="mb-3 flex justify-end"><button class="quiet-link text-sm">Close preview</button></form>
+      <dialog class="m-auto h-[90dvh] w-[min(94vw,800px)] bg-paper p-5 backdrop:bg-ink/60">
+        <form method="dialog" class="mb-3 flex justify-end"><button class="action">Close preview</button></form>
         <iframe class="h-[calc(100%-4rem)] w-full" sandbox="allow-same-origin" title="Private article preview"></iframe>
       </dialog>
     </main>
@@ -134,32 +132,27 @@ const filters = [
   </body>
 </html>
 <style>
-  button, select { cursor: pointer; }
-  button:disabled { cursor: wait; opacity: .6; }
-  #editor label:not(.inline-link) { min-width: 0; font-size: .875rem; font-weight: 500; }
+  button, select, summary, .action { cursor: pointer; }
+  button:disabled, fieldset:disabled button { cursor: wait; opacity: .6; }
+  .quiet { padding-block: 10px; text-decoration: none; }
+  .quiet:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .action { padding-block: 10px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .action:hover { text-decoration-thickness: 3px; }
+
+  #editor label:not(.action) { min-width: 0; font-weight: 700; }
   #editor :is(input:not([type=file]), textarea, select) {
     display: block;
     width: 100%;
     min-width: 0;
+    min-height: 44px;
     padding-block: .5rem;
-    border-bottom: 1px solid var(--border-strong);
-    border-radius: 0;
-    background: var(--bg);
+    border-bottom: 2px solid var(--ink);
+    background: var(--paper);
   }
-  #editor :is(input:not([name=title],[type=file]), textarea, select) {
-    font-size: 1rem;
-    font-weight: 400;
-    line-height: 1.6;
-  }
-  #editor :is(input, textarea, select):focus { border-color: var(--ink); }
+  #editor :is(input:not([name=title],[type=file]), textarea, select) { font-size: 1.0625rem; font-weight: 400; line-height: 1.55; }
+  /* Blue marks the field being edited. */
+  #editor :is(input, textarea, select):focus { border-color: var(--blue); outline-offset: 0; outline-color: var(--blue); }
+  #editor select:disabled { color: var(--soft); border-color: var(--line); opacity: 1; }
   #editor textarea { resize: vertical; }
-  #editor #body {
-    padding: 1rem;
-    border: 0;
-    border-radius: 0 0 4px 4px;
-    color: var(--ink);
-  }
-  @media (min-width: 40rem) {
-    #editor :is(input:not([name=title],[type=file]), textarea, select) { font-size: .96875rem; }
-  }
+  #editor #body { padding: 1rem; border: 0; }
 </style>

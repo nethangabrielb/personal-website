@@ -193,7 +193,7 @@ export default function ArchitectureDiagram({
   let sideLaneCount = 0;
 
   return (
-    <div className="rounded-[6px] border border-border bg-surface overflow-hidden">
+    <div className="bg-ground">
       {/* Desktop horizontal orthographic SVG */}
       <div className="hidden sm:block p-5 sm:p-7">
         <svg
@@ -212,7 +212,7 @@ export default function ArchitectureDiagram({
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--ink-muted)" />
+              <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--soft)" />
             </marker>
             <marker
               id={`${markerPrefix}-arrow-active`}
@@ -253,7 +253,7 @@ export default function ArchitectureDiagram({
                 <path
                   d={geom.d}
                   fill="none"
-                  stroke={isConnected ? "var(--ink)" : "var(--ink-muted)"}
+                  stroke={isConnected ? "var(--ink)" : "var(--soft)"}
                   strokeWidth={isConnected ? 1.5 : 1}
                   markerEnd={`url(#${markerPrefix}-arrow-${isConnected ? "active" : "muted"})`}
                 />
@@ -262,7 +262,7 @@ export default function ArchitectureDiagram({
                     x={geom.labelX}
                     y={geom.labelY}
                     textAnchor={geom.labelAnchor}
-                    fill={isConnected ? "var(--ink)" : "var(--ink-muted)"}
+                    fill={isConnected ? "var(--ink)" : "var(--soft)"}
                     style={{
                       fontFamily: "var(--font-mono)",
                       fontSize: "11px",
@@ -308,7 +308,6 @@ export default function ArchitectureDiagram({
                   y={rect.y - 4}
                   width={rect.w + 8}
                   height={rect.h + 8}
-                  rx={6}
                   fill="none"
                   stroke="var(--ink)"
                   strokeWidth={2}
@@ -319,14 +318,13 @@ export default function ArchitectureDiagram({
                   y={rect.y}
                   width={rect.w}
                   height={rect.h}
-                  rx={4}
-                  fill={isSelected ? "var(--ink)" : "var(--bg)"}
+                  fill={isSelected ? "var(--blue)" : "var(--paper)"}
                   stroke={
                     isSelected
-                      ? "var(--ink)"
+                      ? "var(--blue)"
                       : isNeighbor
-                        ? "var(--border-strong)"
-                        : "var(--border)"
+                        ? "var(--ink)"
+                        : "var(--line)"
                   }
                   strokeWidth={isSelected ? 1.5 : isNeighbor ? 1.25 : 1}
                 />
@@ -336,10 +334,10 @@ export default function ArchitectureDiagram({
                   textAnchor="middle"
                   fill={
                     isSelected
-                      ? "var(--bg)"
+                      ? "var(--paper)"
                       : isNeighbor
                         ? "var(--ink)"
-                        : "var(--ink-secondary)"
+                        : "var(--soft)"
                   }
                   style={{
                     fontFamily: "var(--font-mono)",
@@ -381,7 +379,7 @@ export default function ArchitectureDiagram({
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--ink-muted)" />
+              <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--soft)" />
             </marker>
             <marker
               id={`${markerPrefix}-m-arrow-active`}
@@ -440,7 +438,7 @@ export default function ArchitectureDiagram({
                 <path
                   d={d}
                   fill="none"
-                  stroke={isConnected ? "var(--ink)" : "var(--ink-muted)"}
+                  stroke={isConnected ? "var(--ink)" : "var(--soft)"}
                   strokeWidth={isConnected ? 1.5 : 1}
                   markerEnd={`url(#${markerPrefix}-m-arrow-${isConnected ? "active" : "muted"})`}
                 />
@@ -449,7 +447,7 @@ export default function ArchitectureDiagram({
                     x={labelX}
                     y={labelY}
                     textAnchor="start"
-                    fill={isConnected ? "var(--ink)" : "var(--ink-muted)"}
+                    fill={isConnected ? "var(--ink)" : "var(--soft)"}
                     style={{
                       fontFamily: "var(--font-mono)",
                       fontSize: "11px",
@@ -494,7 +492,6 @@ export default function ArchitectureDiagram({
                   y={y - 4}
                   width={M_NODE_W + 8}
                   height={M_NODE_H + 8}
-                  rx={6}
                   fill="none"
                   stroke="var(--ink)"
                   strokeWidth={2}
@@ -505,14 +502,13 @@ export default function ArchitectureDiagram({
                   y={y}
                   width={M_NODE_W}
                   height={M_NODE_H}
-                  rx={4}
-                  fill={isSelected ? "var(--ink)" : "var(--bg)"}
+                  fill={isSelected ? "var(--blue)" : "var(--paper)"}
                   stroke={
                     isSelected
-                      ? "var(--ink)"
+                      ? "var(--blue)"
                       : isNeighbor
-                        ? "var(--border-strong)"
-                        : "var(--border)"
+                        ? "var(--ink)"
+                        : "var(--line)"
                   }
                   strokeWidth={isSelected ? 1.5 : isNeighbor ? 1.25 : 1}
                 />
@@ -522,10 +518,10 @@ export default function ArchitectureDiagram({
                   textAnchor="middle"
                   fill={
                     isSelected
-                      ? "var(--bg)"
+                      ? "var(--paper)"
                       : isNeighbor
                         ? "var(--ink)"
-                        : "var(--ink-secondary)"
+                        : "var(--soft)"
                   }
                   style={{
                     fontFamily: "var(--font-mono)",
@@ -551,18 +547,18 @@ export default function ArchitectureDiagram({
 
       {/* Bottom engineering tradeoff readout */}
       <div
-        className="border-t border-border bg-bg px-4 py-4 sm:px-6"
+        className="border-t-2 border-ink bg-paper py-5"
         aria-live="polite"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <p className="mono-data m-0 font-medium text-ink">
+          <p className="font-bold">
             {selectedNode?.label}
           </p>
-          <p className="m-0 text-[0.8125rem] text-ink-muted">
+          <p className="note">
             Select or tab nodes to inspect connected paths
           </p>
         </div>
-        <p className="mt-1.5 mb-0 text-[0.90625rem] leading-[1.6] text-ink-secondary text-pretty">
+        <p className="mt-1.5 max-w-[68ch] text-pretty">
           {selectedNode?.detail}
         </p>
       </div>

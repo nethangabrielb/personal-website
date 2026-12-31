@@ -5,11 +5,11 @@ interface Props { page: string }
 const { page } = Astro.props;
 const points = positions(page);
 ---
-<reader-sky hidden data-page={page} class="order-last block w-full max-w-[20rem] border-t border-border pt-6 lg:pt-5">
+<reader-sky hidden data-page={page} class="order-last block w-full max-w-[24rem] bg-deep p-5 text-white">
   <div class="flex items-center justify-between gap-3">
-    <h2 class="text-sm font-medium">Enjoyed this?</h2>
+    <h2>Enjoyed this?</h2>
     <button hidden type="button" data-sound aria-label="Star sounds" aria-pressed="true"
-      class="quiet-link inline-flex min-h-8 cursor-pointer items-center gap-1.5 text-[0.8125rem]">
+      class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-[0.9rem] hover:underline">
       <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M2 7.5h3L10 4v12l-5-3.5H2Z" />
         <path data-on d="M13 7a4.5 4.5 0 0 1 0 6m2.5-8.5a8 8 0 0 1 0 11" />
@@ -39,30 +39,32 @@ const points = positions(page);
       </g>
       <circle data-cursor visibility="hidden" r="5" fill="none" stroke="currentColor" stroke-width="1" />
     </svg>
-    <span class="flex items-center justify-between gap-3 text-[0.84375rem]">
-      <span data-action class="inline-link">Leave a constellation</span>
+    <span class="flex items-center justify-between gap-3 text-[0.95rem]">
+      <span data-action class="action">Leave a constellation</span>
       <span class="flex gap-1.5" aria-hidden="true">
         {Array.from({length: starLimit}, () => <span class="mark"></span>)}
       </span>
     </span>
   </button>
   <span id="sky-help" class="sr-only">While drawing, use the arrow keys to aim, then Enter or Space to place a star. Skip aiming for a random position.</span>
-  <p class="mt-1 text-[0.8125rem] text-ink-muted" id="sky-status" role="status"></p>
+  <p class="mt-2 text-[0.9rem] text-[#dfe3ff]" id="sky-status" role="status"></p>
 </reader-sky>
 <script src="../scripts/reader-sky.ts"></script>
 <style>
   [aria-pressed=true] [data-off], [aria-pressed=false] [data-on] { display: none; }
   [data-sky] { display: block; width: 100%; text-align: left; touch-action: manipulation; }
   button[aria-disabled=false] { cursor: pointer; }
-  button[aria-disabled=false]:hover .inline-link { color: var(--ink); text-decoration-color: currentColor; }
-  button[aria-disabled=true] .inline-link { text-decoration: none; }
+  h2 { font-size: 1.15rem; letter-spacing: 0; }
+  .action { font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+  button[aria-disabled=false]:hover .action { text-decoration-thickness: 3px; }
+  button[aria-disabled=true] .action { text-decoration: none; }
   [data-sky] svg { width: 100%; margin-block: .375rem .625rem; overflow: hidden; }
   [data-state=placing] svg { cursor: crosshair; }
   [data-cosmos] { pointer-events: none; }
   [data-state=placing] [data-cosmos] { opacity: .45; }
-  .thread { stroke: var(--ink-secondary); stroke-width: .9; stroke-opacity: .64; }
+  .thread { stroke: #fff; stroke-width: .9; stroke-opacity: .64; }
   .star { fill: currentColor; }
-  .mark { height: 6px; width: 6px; border-radius: 50%; background: var(--border-strong); }
+  .mark { height: 6px; width: 6px; border-radius: 50%; background: rgb(255 255 255 / 35%); }
   @media (prefers-reduced-motion: no-preference) {
     .mark { transition: background 240ms ease-out; }
     [data-cosmos] { transition: opacity 500ms ease-out; }
