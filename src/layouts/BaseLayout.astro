@@ -1,16 +1,14 @@
 ---
-import "@fontsource-variable/cormorant";
-import "@fontsource-variable/eb-garamond";
-import "@fontsource-variable/eb-garamond/wght-italic.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@/styles/global.css";
 
+import { Font } from "astro:assets";
 import { ClientRouter, fade } from "astro:transitions";
 
-import Ambience from "@/components/Ambience.astro";
-import City from "@/components/City.astro";
 import CopyEmail from "@/components/CopyEmail.astro";
+import Links from "@/components/Links.astro";
+import Nav from "@/components/Nav.astro";
 import { publishedNotes } from "@/data/notes";
 import { SITE } from "@/data/site";
 
@@ -21,8 +19,10 @@ interface Props {
   kind?: "WebPage" | "ProfilePage" | "CollectionPage" | "CreativeWork" | "Article";
   headline?: string;
   published?: string;
-  /** The page opens with a `Gateway`, so the header sits over its sky. */
-  scene?: boolean;
+  /** The homepage hero indents its content past the yellow edge. The nav follows it. */
+  hero?: boolean;
+  /** Colour of the band behind the nav, for the browser's own toolbar. */
+  tone?: "blue" | "ink";
   image?: { src: string; alt: string; width: number; height: number };
   noindex?: boolean;
   software?: { name: string; repository: string; languages: string[]; topics: string[] };
@@ -32,15 +32,14 @@ const {
   title = SITE.defaultTitle,
   description = SITE.defaultDescription,
   canonicalPath = Astro.url.pathname,
-  scene = false, noindex = canonicalPath === "/404", software,
+  hero = false, tone = "blue", noindex = canonicalPath === "/404", software,
   kind = "WebPage", headline = title, published,
-  image = { src: SITE.ogImage, width: 1200, height: 630, alt: `${SITE.name}, full-stack developer. A starry sky over a ruined city, seen through a stone arch.` },
+  image = { src: SITE.ogImage, width: 1200, height: 630, alt: `${SITE.name}, full-stack web developer. I build fast, reliable software.` },
 } = Astro.props;
 
 const canonicalUrl = new URL(canonicalPath, SITE.siteUrl).toString();
 const ogImageUrl = new URL(image.src, SITE.siteUrl).toString();
 const hasNotes = (await publishedNotes()).length > 0;
-const isNotes = Astro.url.pathname.startsWith("/notes");
 const person = {
   "@type": "Person", "@id": `${SITE.siteUrl}/#person`, name: SITE.name,
   alternateName: SITE.fullName, url: `${SITE.siteUrl}/`,
@@ -73,9 +72,6 @@ const structuredData = {
     },
   }),
 };
-const isHome = canonicalPath === "/";
-const isAbout = Astro.url.pathname === "/about" || Astro.url.pathname === "/about/";
-const isWork = Astro.url.pathname.startsWith("/work");
 ---
 
 <!doctype html>
@@ -88,15 +84,15 @@ const isWork = Astro.url.pathname.startsWith("/work");
     <meta name="author" content={SITE.fullName} />
     <meta name="robots" content={noindex ? "noindex" : "index, follow, max-image-preview:large"} />
     {!noindex && <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")} />}
-    <meta name="theme-color" content={scene ? "#16204A" : "#0B0D1A"} />
+    <meta name="theme-color" content={tone === "ink" ? "#0b1030" : "#1b32d1"} />
     <link rel="alternate" type="application/rss+xml" title="Blog and engineering notes" href="/rss.xml" />
     <link rel="canonical" href={canonicalUrl} />
 
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=2" />
-    <link rel="icon" type="image/svg+xml" sizes="any" href="/nethan-icon.svg?v=2" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=3" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=3" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/nethan-icon.svg?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
 
     <meta property="og:type" content={kind === "Article" ? "article" : "website"} />
     {published && <meta property="article:published_time" content={published} />}
@@ -116,166 +112,37 @@ const isWork = Astro.url.pathname.startsWith("/work");
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={image.alt} />
 
+    <Font cssVariable="--font-archivo" preload />
     <ClientRouter />
   </head>
 
-  <body class="relative min-h-dvh flex flex-col">
-    <a
-      href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-[4px] focus:border focus:border-border-strong focus:bg-bg focus:px-3 focus:py-2 focus:text-sm focus:text-ink"
-    >
+  <body class="relative flex min-h-dvh flex-col">
+    <a href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-3 focus:font-bold focus:text-ink">
       Skip to content
     </a>
 
-    <header class:list={["w-full px-4", scene && "absolute inset-x-0 top-0 z-10"]}>
-      <nav aria-label="Primary" class="mx-auto flex max-w-[34rem] items-center justify-between py-4 text-[1.05rem]">
-        {[
-          { label: "Work", href: "/#work", active: isWork },
-          ...(hasNotes ? [{ label: "Notes", href: "/notes/", active: isNotes }] : []),
-          { label: SITE.name, href: "/", active: isHome, emblem: true },
-          { label: "Blog", href: "/blog/", active: canonicalPath.startsWith("/blog/") },
-          { label: "About", href: "/about/", active: isAbout },
-        ].map(({ label, href, active, emblem }) => (
-          <a
-            href={href}
-            aria-label={emblem ? `${label}, home` : undefined}
-            aria-current={canonicalPath === href ? "page" : undefined}
-            class:list={[
-              "inline-flex min-h-11 items-center px-2 transition-colors duration-150 hover:text-star",
-              active || emblem ? "text-ink" : "text-ink-secondary",
-              active && !emblem && "underline decoration-star decoration-1 underline-offset-8",
-            ]}
-          >
-            {emblem ? (
-              <svg width="30" height="40" viewBox="0 0 30 40" fill="none" stroke="currentColor" aria-hidden="true">
-                <path d="M3 39V16C3 9 8 4 15 .8 22 4 27 9 27 16v23M0 39h30" />
-                <path fill="currentColor" stroke="none" d="M15 11q1 9 7 10.500-6 1.500-7 11.500-1-10-7-11.500 6-1.500 7-10.500Z" />
-              </svg>
-            ) : label}
-          </a>
-        ))}
-      </nav>
-    </header>
+    <Nav hero={hero} hasArticles={hasNotes} />
 
-    <main
-      id="main-content"
-      tabindex="-1"
-      class="flex-1 outline-none"
-      transition:animate={fade({ duration: "0.16s" })}
-    >
+    <main id="main-content" tabindex="-1" class="flex-1 outline-none" transition:animate={fade({ duration: "0.16s" })}>
       <slot />
     </main>
 
-    <!-- The city again, upside down in still water. -->
-    <footer class:list={["pool relative isolate overflow-hidden bg-water text-center", !isHome && "mt-24 sm:mt-32"]}>
-      <div class="absolute inset-0 -z-10" aria-hidden="true">
-        <City reflected />
-        <svg class="absolute inset-x-0 top-0 h-full w-full" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMin slice" fill="none" stroke="var(--water)" stroke-width="3">
-          <path d="M0 34h1600M0 78h1600M0 118h1600M0 152h1600M0 182h1600M0 208h1600M0 230h1600M0 249h1600M0 266h1600M0 282h1600M0 297h1600" />
-        </svg>
-      </div>
-      <div class="mx-auto flex max-w-[46rem] flex-col items-center px-6 pt-52 pb-10 sm:pt-64">
-        <p class="display text-[2.25rem] sm:text-[2.75rem]">{SITE.name}</p>
-        <div class="mt-5"><CopyEmail /></div>
-        <div class="mt-5 flex flex-wrap justify-center gap-x-7">
-          <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer" class="quiet-link">GitHub</a>
-          <a href={SITE.linkedinUrl} target="_blank" rel="noopener noreferrer" class="quiet-link">LinkedIn</a>
-          <a href="/rss.xml" data-astro-reload class="quiet-link">RSS</a>
-        </div>
-      </div>
+    <footer id="contact" class="section bg-mine">
+      <h2 class="ask">What can I build for you?</h2>
+      <p class="lead mt-4">Tell me about it. I work remotely from the Philippines (UTC+8).</p>
+      <p class="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <a class="mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <CopyEmail />
+      </p>
+      <Links links={[
+        { label: "Resume", href: SITE.resumeUrl },
+        { label: "LinkedIn", href: SITE.linkedinUrl },
+        { label: "GitHub", href: SITE.githubUrl },
+      ]} />
     </footer>
 
-    <Ambience />
-
-    <div id="live-status" role="status" aria-live="polite" class="sr-only"></div>
-
     <script>
-      function bindCopyButtons() {
-        const copyButtons =
-          document.querySelectorAll<HTMLButtonElement>("[data-copy-email]");
-        copyButtons.forEach((button) => {
-          if (button.dataset.bound) return;
-          button.dataset.bound = "true";
-
-          let resetTimer: number | undefined;
-
-          button.addEventListener("click", async () => {
-            const email = button.dataset.copyEmail;
-            if (!email) return;
-
-            let copied = false;
-            try {
-              await navigator.clipboard.writeText(email);
-              copied = true;
-            } catch {
-              const helper = document.createElement("textarea");
-              helper.value = email;
-              helper.setAttribute("readonly", "");
-              helper.style.position = "fixed";
-              helper.style.opacity = "0";
-              document.body.appendChild(helper);
-              helper.select();
-              try {
-                copied = document.execCommand("copy");
-              } catch {
-                copied = false;
-              } finally {
-                helper.remove();
-                button.focus({ preventScroll: true });
-              }
-            }
-
-            const status = document.getElementById("live-status");
-            if (!copied) {
-              if (status) status.textContent = `Copy failed. Email address: ${email}`;
-              const label = button.querySelector("[data-copy-label]");
-              if (label) window.getSelection()?.selectAllChildren(label);
-              return;
-            }
-
-            const labelEl = button.querySelector<HTMLElement>("[data-copy-label]");
-            const copyIcon = button.querySelector<HTMLElement>("[data-copy-icon]");
-            const checkIcon = button.querySelector<HTMLElement>("[data-check-icon]");
-
-            const originalText = button.dataset.originalText || email;
-            button.dataset.originalText = originalText;
-
-            if (labelEl) {
-              labelEl.textContent = "Copied";
-            } else {
-              button.textContent = "Copied";
-            }
-            if (copyIcon && checkIcon) {
-              copyIcon.classList.add("opacity-0", "scale-75");
-              checkIcon.classList.remove("opacity-0", "scale-75");
-            }
-
-            if (status) {
-              status.textContent = "Email address copied to clipboard.";
-            }
-
-            if (resetTimer) {
-              window.clearTimeout(resetTimer);
-            }
-            resetTimer = window.setTimeout(() => {
-              if (labelEl) {
-                labelEl.textContent = originalText;
-              } else {
-                button.textContent = originalText;
-              }
-              if (copyIcon && checkIcon) {
-                copyIcon.classList.remove("opacity-0", "scale-75");
-                checkIcon.classList.add("opacity-0", "scale-75");
-              }
-              if (status) {
-                status.textContent = "";
-              }
-            }, 1500);
-          });
-        });
-      }
-
-      document.addEventListener("astro:page-load", bindCopyButtons);
       document.addEventListener("click", (event) => {
         if (event.target instanceof Element && event.target.closest('a[href="#main-content"]')) {
           document.getElementById("main-content")?.focus({ preventScroll: true });
@@ -286,5 +153,6 @@ const isWork = Astro.url.pathname.startsWith("/work");
 </html>
 
 <style>
-  .pool { --city-height: 20rem; }
+  .ask { max-width: 13ch; font-size: clamp(2.4rem, 7vw, 6rem); line-height: 1; }
+  .mail { padding-block: 6px; font-size: clamp(1.15rem, 2.6vw, 2rem); font-weight: 700; }
 </style>

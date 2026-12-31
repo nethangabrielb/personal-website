@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" fill="none" stroke="#E9E6DC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
   <title>LeetBug: a beetle circles back to a 31-day practice calendar</title>
   <style>
     @media (prefers-reduced-motion: no-preference) {
@@ -14,37 +14,32 @@
     <g id="legs" stroke-width="7">
       <path d="M-59-45h-46l-21-40m53 89h-60m70 45h-37l-24 44"/>
       <path d="M-21-94q-3-30-36-38" stroke-width="5"/>
-      <circle cx="-60" cy="-133" r="6" fill="#E9E6DC" stroke="none"/>
+      <circle cx="-60" cy="-133" r="6" fill="#fff" stroke="none"/>
     </g>
   </defs>
-  <path fill="#172353" stroke="none" d="M0 0h960v540H0Z"/>
-  <path fill="#1D2C65" stroke="none" d="M0 330C130 270 210 330 350 270S560 190 700 180 880 80 960 90V330C850 320 760 400 620 400S330 470 210 460 60 510 0 500Z"/>
-  <path fill="#263676" stroke="none" d="M0 400C120 350 230 390 370 330S620 260 730 240 880 170 960 160V240C850 250 750 320 610 320S340 410 220 410 60 450 0 445Z"/>
-  <path stroke="#E9E6DC" stroke-width="1.6" opacity="0.5" d="M238 40h0M44 359h0M43 352h0M678 18h0M267 160h0M828 425h0M861 172h0M81 424h0M437 344h0M615 59h0M911 435h0M170 207h0M626 423h0M540 172h0M536 119h0M536 366h0M224 77h0M297 101h0M157 288h0M795 47h0M895 292h0M905 31h0M772 60h0M386 190h0M507 218h0M96 358h0M446 299h0M589 159h0M325 432h0M490 214h0M211 74h0M129 119h0M511 300h0M780 401h0M194 408h0M669 371h0M232 407h0M660 207h0M358 353h0M134 258h0M479 417h0M301 405h0M110 352h0M731 192h0M939 243h0M112 116h0M601 130h0M941 182h0M530 153h0M818 302h0M134 352h0M310 153h0M637 240h0M940 250h0M909 127h0M678 287h0M482 144h0M353 239h0M221 43h0M44 79h0M4 337h0M290 276h0M693 164h0M162 53h0M628 134h0M774 176h0M155 40h0M46 433h0M105 359h0M265 120h0"/>
-  <path stroke="#E9E6DC" stroke-width="2.8" opacity="0.8" d="M548 282h0M322 274h0M601 93h0M413 346h0M333 424h0M213 147h0M293 267h0M542 439h0M150 115h0M575 7h0M147 32h0M126 404h0M626 114h0M518 168h0M907 403h0M593 6h0M957 17h0M87 113h0M873 247h0M716 338h0M194 189h0M357 403h0"/>
-  <path fill="#090B18" stroke="none" d="M0 540V498l70-9 90 7 84-10 96 8 110-7 92 9 104-8 88 6 96-9 130 9v46Z"/>
-  <!-- One star per day. A problem solved on day 1 returns on day 4, then day 11. -->
+  <path fill="#1b32d1" stroke="none" d="M0 0h960v540H0Z"/>
+  <!-- One dot per day. A problem solved on day 1 returns on day 4, then day 11. -->
   <g transform="translate(92 88) rotate(-5 184 180)">
-    <path fill="#090B18" stroke="#3D4672" d="M14 14h368v350H14Z"/>
-    <path fill="#0E1430" d="M0 0h368v350H0Z"/>
-    <path stroke="#3D4672" d="M10 10h348v330H10Z"/>
+    <path fill="#0b1030" stroke="#93a1ff" d="M14 14h368v350H14Z"/>
+    <path fill="#0d1a78" d="M0 0h368v350H0Z"/>
+    <path stroke="#93a1ff" d="M10 10h348v330H10Z"/>
     <path d="M10 82h348"/>
-    <text fill="#E9E6DC" transform="translate(184 66)" stroke="none" text-anchor="middle" font-family="Georgia, serif" font-size="52.699999999999996">31</text>
-    <path stroke="#E9E6DC" stroke-width="7" d="M70-20v44M298-20v44"/>
-    <path stroke="#3D4672" stroke-width="9" d="M92 128h0M138 128h0M230 128h0M276 128h0M322 128h0M46 176h0M92 176h0M138 176h0M230 176h0M276 176h0M322 176h0M46 224h0M92 224h0M138 224h0M184 224h0M230 224h0M276 224h0M322 224h0M46 272h0M92 272h0M138 272h0M184 272h0M230 272h0M276 272h0M322 272h0M46 320h0M92 320h0M138 320h0"/>
-    <path stroke="#9DB8FF" stroke-width="2.5" stroke-dasharray="5 7" d="M46 128Q115 92 184 128Q250 150 184 176"/>
-    <path fill="#9DB8FF" stroke="none" transform="translate(46 128) scale(1.5)" d="M0-14Q1-1 9 0 1 1 0 14-1 1-9 0-1-1 0-14Z"/><path fill="#9DB8FF" stroke="none" transform="translate(184 128) scale(1.5)" d="M0-14Q1-1 9 0 1 1 0 14-1 1-9 0-1-1 0-14Z"/><path fill="#9DB8FF" stroke="none" transform="translate(184 176) scale(1.5)" d="M0-14Q1-1 9 0 1 1 0 14-1 1-9 0-1-1 0-14Z"/>
+    <text fill="#fff" transform="translate(184 66)" stroke="none" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="52.699999999999996">31</text>
+    <path stroke="#fff" stroke-width="7" d="M70-20v44M298-20v44"/>
+    <path stroke="#93a1ff" stroke-width="9" d="M92 128h0M138 128h0M230 128h0M276 128h0M322 128h0M46 176h0M92 176h0M138 176h0M230 176h0M276 176h0M322 176h0M46 224h0M92 224h0M138 224h0M184 224h0M230 224h0M276 224h0M322 224h0M46 272h0M92 272h0M138 272h0M184 272h0M230 272h0M276 272h0M322 272h0M46 320h0M92 320h0M138 320h0"/>
+    <path stroke="#ffdc2b" stroke-width="2.5" stroke-dasharray="5 7" d="M46 128Q115 92 184 128Q250 150 184 176"/>
+    <path fill="#ffdc2b" stroke="none" transform="translate(46 128) scale(1.5)" d="M-9-9H9V9H-9Z"/><path fill="#ffdc2b" stroke="none" transform="translate(184 128) scale(1.5)" d="M-9-9H9V9H-9Z"/><path fill="#ffdc2b" stroke="none" transform="translate(184 176) scale(1.5)" d="M-9-9H9V9H-9Z"/>
   </g>
   <!-- An interrupted trail returns to an earlier exercise. -->
-  <path stroke="#9DB8FF" d="M746 330C868 510 527 502 519 388c-5-76 93-73 79-10-18 79-75 54-108 30" stroke-dasharray="7 13"/>
-  <path fill="#9DB8FF" stroke="none" transform="translate(785 424) scale(1.3)" d="M0-14Q1-1 9 0 1 1 0 14-1 1-9 0-1-1 0-14Z"/><path fill="#9DB8FF" stroke="none" transform="translate(640 470) scale(1)" d="M0-14Q1-1 9 0 1 1 0 14-1 1-9 0-1-1 0-14Z"/><path fill="#9DB8FF" stroke="none" transform="translate(519 388) scale(1.3)" d="M0-14Q1-1 9 0 1 1 0 14-1 1-9 0-1-1 0-14Z"/><path fill="#9DB8FF" stroke="none" transform="translate(598 378) scale(1)" d="M0-14Q1-1 9 0 1 1 0 14-1 1-9 0-1-1 0-14Z"/>
+  <path stroke="#ffdc2b" d="M746 330C868 510 527 502 519 388c-5-76 93-73 79-10-18 79-75 54-108 30" stroke-dasharray="7 13"/>
+  <path fill="#ffdc2b" stroke="none" transform="translate(785 424) scale(1.3)" d="M-9-9H9V9H-9Z"/><path fill="#ffdc2b" stroke="none" transform="translate(640 470) scale(1)" d="M-9-9H9V9H-9Z"/><path fill="#ffdc2b" stroke="none" transform="translate(519 388) scale(1.3)" d="M-9-9H9V9H-9Z"/><path fill="#ffdc2b" stroke="none" transform="translate(598 378) scale(1)" d="M-9-9H9V9H-9Z"/>
   <g transform="translate(697 218) rotate(-26)">
     <g id="beetle">
       <use href="#legs"/><use href="#legs" transform="scale(-1 1)"/>
-      <path fill="#0E1430" d="M-45-63a45 45 0 0 1 90 0Z"/>
-      <path fill="#0E1430" d="M-83 3q0-75 83-75T83 3v15c0 56-38 88-83 88s-83-32-83-88Z"/>
+      <path fill="#0d1a78" d="M-45-63a45 45 0 0 1 90 0Z"/>
+      <path fill="#0d1a78" d="M-83 3q0-75 83-75T83 3v15c0 56-38 88-83 88s-83-32-83-88Z"/>
       <path d="M-80-22Q0-8 80-22M0-15v121"/>
-      <path d="m-32 12-21 22 21 22M32 12l21 22-21 22" stroke="#9DB8FF" stroke-width="8"/>
+      <path d="m-32 12-21 22 21 22M32 12l21 22-21 22" stroke="#ffdc2b" stroke-width="8"/>
     </g>
   </g>
 </svg>

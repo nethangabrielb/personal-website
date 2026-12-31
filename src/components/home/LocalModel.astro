@@ -1,0 +1,66 @@
+---
+import Links from "@/components/Links.astro";
+---
+<section id="fit" class="section bg-blue text-white">
+  <div class="split items-end">
+    <h2>A 34.5 GiB AI model, running on my laptop</h2>
+    <div class="space-y-3">
+      <p class="lead">This is a chat model like the ones behind AI assistants, but it runs on my own computer. The usual way needs a graphics card big enough to hold it. Mine has 6 GB.</p>
+      <p class="lead">I patched and tuned an open-source engine, Basalt-Ada, until it ran well on Windows. Each block below is a quarter of a gigabyte, and the trick is choosing where each one goes.</p>
+    </div>
+  </div>
+  <model-packing>
+    <div class="stage">
+      <div class="on-disk"><h3>Disk, 20.3 GiB</h3><p>A lookup table, read only when it’s needed</p><div class="bin disk"></div></div>
+      <div class="in-memory"><h3>Memory, 16 GB</h3><p>Parts waiting for their turn</p><div class="bin ram"></div></div>
+      <div><h3>Graphics card, 6&nbsp;GB</h3><p>The busiest parts</p><div class="bin gpu"></div></div>
+    </div>
+    <div class="say">
+      <button type="button" class="btn btn-light">Make it fit</button>
+      <p data-line>And it’s quick. This sentence is printing at about 47 tokens a second, the speed I measured in chat, on a laptop with no business running it.</p>
+    </div>
+  </model-packing>
+  <p class="note mt-6">Disk is to scale. The split between memory and the card is simplified, because blocks move between them as it runs. The text is a replay, not a live model.</p>
+  <Links links={[
+    { label: "How I got the model running", href: "/work/qwen4-ad107-forge/" },
+    { label: "What I learned about graphics memory", href: "/notes/running-a-35b-model-on-6gb-vram/" },
+    { label: "Code, 23 stars on GitHub", href: "https://github.com/nethangabrielb/qwen4-ad107-forge" },
+  ]} />
+</section>
+
+<script src="../../scripts/model-packing.ts"></script>
+
+<style>
+  .note { color: #dfe3ff; }
+  .stage { position: relative; display: grid; grid-template-columns: 11fr 8fr 3fr; align-items: end; gap: clamp(14px, 2.2vw, 30px); margin-top: 44px; }
+  .stage h3 { font-size: 1.15rem; }
+  .stage p { margin-top: 3px; font-size: 0.95rem; line-height: 1.35; }
+
+  /* The script reads --columns and --rows to place the blocks. */
+  .bin { margin-top: 14px; aspect-ratio: var(--columns) / var(--rows); background: var(--deep); }
+  .disk { --columns: 11; --rows: 8; }
+  .ram { --columns: 8; --rows: 8; }
+  .gpu { --columns: 3; --rows: 8; background: var(--mine); }
+
+  .stage :global(.tile) { position: absolute; top: 0; left: 0; aspect-ratio: 1; padding: 1px; pointer-events: none; }
+  .stage :global(.tile)::before { content: ""; display: block; height: 100%; background: #fff; transition: background-color 0.4s 1s; }
+  .live :global(.tile) { transition: transform 0.95s cubic-bezier(0.6, 0, 0.2, 1); }
+  .packed :global(.tile.to-disk)::before { background: var(--pale); }
+  .packed :global(.tile.to-gpu)::before { background: var(--ink); }
+
+  .say { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 18px 36px; margin-top: 36px; }
+  .say p { max-width: 46ch; font-size: clamp(1.15rem, 1.9vw, 1.6rem); font-weight: 600; line-height: 1.35; }
+  .say :global(.unsaid) { opacity: 0; }
+
+  @media (width <= 820px) {
+    .stage, .say { grid-template-columns: minmax(0, 1fr); }
+    .stage { gap: 22px; }
+    .disk { --columns: 16; --rows: 6; }
+    .ram { --columns: 16; --rows: 4; }
+    .gpu { --columns: 12; --rows: 2; width: 75%; }
+    .on-disk { order: 3; }
+    .in-memory { order: 2; }
+    /* Unpacked blocks are taller than the disk here and would cover its label. */
+    .stage:not(.packed) .on-disk :is(h3, p) { opacity: 0; }
+  }
+</style>

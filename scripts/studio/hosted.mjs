@@ -10,7 +10,7 @@ async function preview(post) {
   const { code } = await (await renderer).render(post.body);
   const html = code.replaceAll('src="/uploads/', 'src="/admin/api/media/');
   const title = post.title.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-  return { html: `<article class="max-w-[68ch] [overflow-wrap:anywhere]"><h1 class="text-[1.75rem] font-medium leading-[1.15] tracking-tight text-balance sm:text-4xl">${title}</h1><div class="prose-decisions article-markdown mt-6 border-t border-border pt-8">${html}</div></article>` };
+  return { html: `<article class="max-w-[68ch] [overflow-wrap:anywhere]"><h1 class="display-sm">${title}</h1><div class="prose-decisions article-markdown mt-8">${html}</div></article>` };
 }
 
 // Claim the private revision before changing the public branch. A timed-out

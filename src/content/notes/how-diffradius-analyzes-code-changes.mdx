@@ -7,9 +7,11 @@ Suppose a patch changes a currency formatter and the checkout page. The formatte
 
 Here’s a small example. An arrow means “imports,” and the asterisks mark the two files in the diff.
 
-<pre><code>{`checkout.ts* -> labels.ts -> money.ts*
+```text
+checkout.ts* -> labels.ts -> money.ts*
 invoice.ts   -> labels.ts
-receipt.ts   -> money.ts*`}</code></pre>
+receipt.ts   -> money.ts*
+```
 
 I’d open `labels.ts`. It’s the place to check whether `totalLabel` converts the amount before calling the formatter. It also tells me that an invoice could be wrong even if checkout looks fine. Neither the helper nor the invoice changed.
 

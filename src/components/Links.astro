@@ -1,0 +1,11 @@
+---
+import type { Link } from "@/data/projects";
+
+interface Props { links: Link[]; class?: string }
+const { links, class: className } = Astro.props;
+---
+<p class:list={["links", className]}>
+  {links.map(({ label, href }) => href.startsWith("http")
+    ? <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+    : <a href={href}>{label}</a>)}
+</p>

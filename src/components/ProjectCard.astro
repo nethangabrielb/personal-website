@@ -1,0 +1,23 @@
+---
+import Links from "@/components/Links.astro";
+import type { Link, Picture } from "@/data/projects";
+
+interface Props { title: string; text: string; note: string; image: Picture; links: Link[]; level?: 2 | 3 }
+const { title, text, note, image, links, level = 3 } = Astro.props;
+const Heading = `h${level}` as "h2" | "h3";
+---
+<article>
+  <img src={image.src} srcset={image.srcSet} sizes="(min-width: 820px) 43vw, 90vw"
+    width={image.width} height={image.height} alt={image.alt} loading="lazy" decoding="async" />
+  <Heading>{title}</Heading>
+  <p class="text">{text}</p>
+  <p class="note">{note}</p>
+  <Links links={links} />
+</article>
+
+<style>
+  /* Screenshots come in slightly different shapes. One frame keeps every row level. */
+  img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; border: 1px solid var(--line); }
+  h2, h3 { margin-top: 20px; font-size: 1.3rem; font-weight: 700; font-stretch: 100%; letter-spacing: 0; line-height: 1.2; }
+  .text, .note { margin-top: 8px; }
+</style>

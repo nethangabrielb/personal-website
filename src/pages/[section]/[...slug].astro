@@ -7,7 +7,7 @@ import ArticleContents from "@/components/ArticleContents.astro";
 import NoteList from "@/components/NoteList.astro";
 import PageTitle from "@/components/PageTitle.astro";
 import ReaderSky from "@/components/ReaderSky.astro";
-import { type Article, publishedNotes, type Section, sections } from "@/data/notes";
+import { type Article, noteLink, publishedNotes, type Section, sections } from "@/data/notes";
 import { SITE } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
@@ -29,46 +29,62 @@ const rendered = entry ? await render(entry) : null;
 const Content = rendered?.Content;
 const headings = rendered?.headings.filter(({ depth, slug }) => (depth === 2 || depth === 3) && slug) ?? [];
 const title = entry?.data.title ?? label;
-const hasNotes = section === "notes" || articles.length > 0 || (await publishedNotes()).length > 0;
+const other: Section = section === "notes" ? "blog" : "notes";
+const hasOther = (await publishedNotes(other)).length > 0;
 const related = articles.filter((article) => article.id !== entry?.id).slice(0, 2);
 const minutes = Math.max(1, Math.ceil((entry?.body?.trim().split(/\s+/).length ?? 0) / 220));
 ---
-<BaseLayout title={`${entry?.data.seoTitle || title} — ${SITE.name}`} headline={title}
+<BaseLayout tone="ink" title={`${entry?.data.seoTitle || title} — ${SITE.name}`} headline={title}
   canonicalPath={entry ? `/${section}/${entry.id}/` : `/${section}/`}
   kind={entry ? "Article" : "CollectionPage"} published={entry?.data.published}
   noindex={section === "blog" && !articles.length}
   description={entry?.data.description ?? description}>
-  {entry ? (
-    <PageTitle title={title} class="[&_h1]:sm:text-[3.5rem]">
-      <p class="mt-4 text-ink-muted italic">
-        {entry.data.published && <><time datetime={entry.data.published}>{entry.data.published}</time>, </>}{minutes} min read
-      </p>
-    </PageTitle>
-  ) : (
-    <PageTitle title={title}><a class="inline-link mt-3" href="/rss.xml" data-astro-reload>Subscribe via RSS</a></PageTitle>
-  )}
-  <div class="mx-auto w-full max-w-[1080px] px-6 pt-10 sm:px-10">
-    {!entry && <div class="mx-auto max-w-[46rem]">
-      {articles.length ? <NoteList notes={articles} expanded /> : (
-        <div class="text-center">
-          <p class="text-ink-secondary">No blog posts yet.</p>
-          {hasNotes ? <a class="primary-link mt-2 inline-block" href="/notes/">Read the engineering notes</a>
-            : <a class="primary-link mt-2 inline-block" href="/work/">View projects</a>}
-        </div>
-      )}
-    </div>}
-    {entry && Content && <article class="[overflow-wrap:anywhere]">
-      <div class="mt-6 grid items-start gap-6 [reading-flow:grid-rows] lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-10">
-        <aside class="contents lg:sticky lg:top-8 lg:col-start-2 lg:row-start-1 lg:block lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto">
+  {entry && Content ? (
+    <article>
+      <PageTitle title={title} tone="ink" class="[&_h1]:max-w-[24ch] [&_h1]:text-[clamp(2rem,4.4vw,3.8rem)]">
+        <p class="mt-5">
+          {entry.data.published && <><time datetime={entry.data.published}>{entry.data.published}</time>, </>}{minutes} min read
+        </p>
+      </PageTitle>
+      <div class="columns">
+        <div class="side">
           {headings.length > 1 && <ArticleContents headings={headings} />}
           <ReaderSky page={`/${section}/${entry.id}/`} />
-        </aside>
-        <div class="prose-decisions article-markdown min-w-0 max-w-[68ch] border-t border-border pt-8 lg:col-start-1 lg:row-start-1"><Content /></div>
+        </div>
+        <div class="prose-decisions article-markdown max-w-[68ch]"><Content /></div>
       </div>
-    </article>}
-    {entry && related.length > 0 && <section class="mx-auto mt-20 max-w-[46rem]">
-      <h2 class="display mb-8 text-center text-[2rem]">{section === "blog" ? "More from the blog" : "More engineering notes"}</h2>
-      <NoteList notes={related} />
-    </section>}
-  </div>
+    </article>
+  ) : (
+    <PageTitle title={title} tone="ink">
+      <p class="links">
+        {hasOther && <a href={`/${other}/`}>{sections[other].label}</a>}
+        <a href="/rss.xml" data-astro-reload>Subscribe via RSS</a>
+      </p>
+    </PageTitle>
+    <div class="section">
+      {articles.length ? <NoteList notes={articles.map(noteLink)} /> : (
+        <Fragment>
+          <p class="text-xl">No blog posts yet.</p>
+          <p class="links"><a href={hasOther ? "/notes/" : "/work/"}>{hasOther ? "Read the engineering notes" : "See my projects"}</a></p>
+        </Fragment>
+      )}
+    </div>
+  )}
+  {entry && related.length > 0 && <section class="section bg-ground">
+    <h2 class="display-sm mb-8">{section === "blog" ? "More from the blog" : "More engineering notes"}</h2>
+    <NoteList notes={related.map(noteLink)} level={3} />
+    <p class="links"><a href={`/${section}/`}>All {label.toLowerCase()}</a></p>
+  </section>}
 </BaseLayout>
+
+<style>
+  .columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px 5vw; padding: clamp(36px, 5vw, 72px) var(--gutter) var(--section); }
+  /* On phones the contents come before the article and the stars after it. */
+  .side { display: contents; }
+
+  @media (width >= 64rem) {
+    .columns { grid-template-columns: minmax(0, 1fr) 280px; align-items: start; reading-flow: grid-rows; }
+    .side { display: block; position: sticky; top: 2rem; grid-column: 2; grid-row: 1; max-height: calc(100dvh - 4rem); overflow-y: auto; }
+    .side + div { grid-column: 1; grid-row: 1; }
+  }
+</style>

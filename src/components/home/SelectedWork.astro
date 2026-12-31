@@ -1,0 +1,59 @@
+---
+import Links from "@/components/Links.astro";
+import { projectImage, publishedWork } from "@/data/projects";
+
+const apps = [
+  {
+    slug: "calibrate-ai",
+    text: "Checks a resume against a job posting and shows the evidence behind every point, so you know whether a rewrite really helped.",
+    hard: "keeping an AI’s scoring consistent, so a higher score means something.",
+    stack: "Next.js, TypeScript, PostgreSQL, Gemini",
+  },
+  {
+    slug: "chirper",
+    text: "A social network with live direct messages, which wait for you if you were offline.",
+    hard: "loading older posts without repeats while new ones keep arriving at the top.",
+    stack: "Next.js, Express, PostgreSQL, Socket.IO, Docker",
+  },
+  {
+    slug: "devlog",
+    text: "Tracks the hours you spend coding, and keeps your timer if you close the tab by accident.",
+    hard: "putting a session that runs past midnight on the right day, in every time zone.",
+    stack: "NestJS, React, TypeScript, MongoDB",
+  },
+];
+const studies = new Map((await publishedWork()).map(({ id, data }) => [id, data]));
+---
+<section id="work" class="section scroll-mt-10 pt-0">
+  <h2>Selected work</h2>
+  <p class="lead mt-4">Full-stack web apps you can open right now.</p>
+  {apps.map(({ slug, text, hard, stack }) => {
+    const study = studies.get(slug);
+    if (!study) return null;
+    const image = projectImage(study);
+    return (
+      <article>
+        <img src={image.src} srcset={image.srcSet} sizes="(min-width: 820px) 53vw, 90vw"
+          width={image.width} height={image.height} alt={image.alt} loading="lazy" decoding="async" />
+        <div>
+          <h3>{study.title}</h3>
+          <p>{text}</p>
+          <p><b>The hard part:</b> {hard}</p>
+          <p class="note">{stack}</p>
+          <Links links={[
+            { label: `Open ${study.title}`, href: study.links[0].href },
+            { label: "How it works", href: `/work/${slug}/` },
+            { label: "Code", href: study.sourceUrl },
+          ]} />
+        </div>
+      </article>
+    );
+  })}
+</section>
+
+<style>
+  article { display: grid; gap: 26px 5vw; align-items: center; margin-top: clamp(40px, 5vw, 68px); }
+  img { width: 100%; height: auto; border: 1px solid var(--line); }
+  p { margin-top: 10px; }
+  @media (width > 820px) { article { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); } }
+</style>

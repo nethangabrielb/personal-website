@@ -1,11 +1,15 @@
 ---
-import ArchWindow from "@/components/ArchWindow";
-
-interface Props { title: string; slug?: string; class?: string }
-const { title, slug, class: className } = Astro.props;
+interface Props { title: string; tone?: "blue" | "ink"; class?: string }
+const { title, tone = "blue", class: className } = Astro.props;
 ---
-<header class:list={["mx-auto flex w-full max-w-[52rem] flex-col items-center px-6 pt-10 text-center sm:px-10 sm:pt-14", className]}>
-  {slug && <div class="window is-lit mb-7 w-28 sm:w-32"><ArchWindow slug={slug} /></div>}
-  <h1 class="display text-[2.75rem] text-balance [overflow-wrap:anywhere] sm:text-[4rem]">{title}</h1>
+<header class:list={["band", tone, className]}>
+  <h1>{title}</h1>
   <slot />
 </header>
+
+<style>
+  .band { padding: calc(var(--nav) + clamp(28px, 6vw, 84px)) var(--gutter) clamp(44px, 6vw, 84px); color: #fff; }
+  .blue { background: var(--blue); }
+  .ink { background: var(--ink); }
+  h1 { max-width: 20ch; font-size: clamp(2.3rem, 5.6vw, 4.8rem); overflow-wrap: anywhere; }
+</style>

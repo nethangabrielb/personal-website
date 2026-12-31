@@ -1,0 +1,70 @@
+---
+const runs = [
+  { plan: "keep", name: "Keep", title: "Keep everything", text: "The history only grows." },
+  { plan: "trim", name: "Trim", title: "Trim every time", text: "Old results go as soon as they age." },
+  { plan: "vctx", name: "VCTX", title: "VCTX", text: "Old work goes in batches, when it’s worth it." },
+];
+---
+<cache-session class="block">
+  <div class="controls">
+    <button type="button" class="btn" data-run>Run the session</button>
+    <div class="price">
+      <label for="reread-price">Rereading costs <b data-price>5%</b> of full price</label>
+      <input id="reread-price" type="range" min="2" max="20" value="5" autocomplete="off" />
+    </div>
+    <button type="button" class="btn btn-outline" data-recall>Bring back an old result</button>
+  </div>
+  <p class="key">
+    <span>Each bar is one request. Taller means more text sent.</span>
+    <span><i class="bg-blue"></i>Full price</span>
+    <span><i class="bg-(--pale)"></i>Reread cheaply</span>
+    <span class="reading" data-reading></span>
+  </p>
+  <div class="runs">
+    {runs.map(({ plan, title, text }) => (
+      <div><h4>{title}</h4><p>{text}</p><canvas role="img" aria-label={`${title}: prompt size for each request`} data-plan={plan}></canvas></div>
+    ))}
+  </div>
+  <div class="costs" data-costs>
+    <h4>Cost so far, compared with keeping everything</h4>
+    {runs.map(({ plan, name }) => <div class="cost" data-cost={plan}><span>{name}</span><div><i></i></div><b></b></div>)}
+  </div>
+  <p class="outcome" role="status" data-outcome></p>
+  <p class="note mt-5">A simplified simulation of one made-up session with 90 requests.</p>
+</cache-session>
+
+<script src="../../scripts/cache-session.ts"></script>
+
+<style>
+  h4 { font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 44px; }
+  .btn:disabled { opacity: 0.45; background: var(--ink); color: #fff; }
+  .btn-outline:disabled { background: transparent; color: inherit; }
+  .price { flex: 0 1 270px; }
+  label { display: block; font-weight: 600; }
+  .price b, .reading { font-variant-numeric: tabular-nums; }
+  input { display: block; width: 100%; height: 28px; margin: 0; accent-color: var(--blue); }
+
+  .key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 28px; font-size: 0.95rem; }
+  .key i { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -1px; }
+  .reading { min-height: 1.5em; }
+
+  .runs { display: grid; gap: 22px clamp(16px, 2.4vw, 34px); margin-top: 16px; }
+  .runs p { margin-top: 3px; font-size: 0.95rem; line-height: 1.35; }
+  canvas { width: 100%; height: 104px; margin-top: 8px; touch-action: pan-y; }
+
+  .costs { margin-top: 36px; }
+  .cost { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) 3.4em; align-items: center; gap: 14px; margin-top: 8px; font-weight: 700; }
+  .cost div { height: 38px; }
+  .cost i { display: block; width: 0; height: 100%; background: var(--blue); }
+  .cost[data-cost="vctx"] i { background: var(--mine); }
+  .cost b { font-size: 1.2rem; font-variant-numeric: tabular-nums; text-align: right; }
+
+  .outcome { max-width: 52ch; min-height: 6.8em; margin-top: 26px; font-size: clamp(1.15rem, 1.9vw, 1.6rem); font-weight: 600; line-height: 1.35; }
+
+  @media (width > 820px) {
+    .runs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    canvas { height: 230px; margin-top: 12px; }
+    .outcome { min-height: 2.7em; }
+  }
+</style>

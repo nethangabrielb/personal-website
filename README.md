@@ -26,7 +26,7 @@ The `/api/constellation` function uses the site-wide `article-skies` Netlify Blo
 
 ## Owner-only writing studio
 
-The blog archive is at `/blog/`. The latest three posts appear on the homepage once published. Blog posts and engineering notes share `/rss.xml`. The public site contains only a sign-in shell at `/admin/`; deploying `dist/` alone does **not** enable editing.
+The blog archive is at `/blog/`. The latest three posts across the blog and engineering notes appear on the homepage once published. Blog posts and engineering notes share `/rss.xml`. The public site contains only a sign-in shell at `/admin/`; deploying `dist/` alone does **not** enable editing.
 
 ### Netlify setup (recommended)
 
@@ -76,15 +76,17 @@ Run `pnpm test:studio` for synthetic publication, visibility, access-rule and re
 
 ## Structure
 
-- Astro renders the routes in `src/pages/` and the shared `src/layouts/BaseLayout.astro`. Astro’s client router handles page transitions. Tailwind CSS v4 runs through its Vite plugin. `src/styles/global.css` defines the monochrome palette and typography using self-hosted Geist and IBM Plex Mono.
-- React 19 hydrates the homepage work selector on load and the architecture diagrams when visible. Notes, project indexes, and case study prose are static HTML.
-- `src/data/site.ts` holds profile, experience, education, stack, and contact details. `src/content.config.ts` validates MDX frontmatter for both collections.
+- Astro renders the routes in `src/pages/` and the shared `src/layouts/BaseLayout.astro`. Astro’s client router handles page transitions. Tailwind CSS v4 runs through its Vite plugin. `src/styles/global.css` defines the palette, typography, and shared classes. Archivo is self-hosted from `src/assets/fonts/` through Astro’s `fonts` setting; IBM Plex Mono sets code and diagrams.
+- The homepage sections are in `src/components/home/`. Their interactive parts are small custom elements with no framework. React 19 hydrates only the architecture diagrams, when visible. Everything else is static HTML.
+- `src/data/site.ts` holds profile, experience, stack, and contact details. `COPY.md` lists where the rest of the text lives and which facts go stale. `src/content.config.ts` validates MDX frontmatter for both collections.
 
 ## Authoring
 
-**Projects:** Add `src/content/work/<slug>.mdx` for `/work/<slug>/`. Copy an existing entry for the diagram nodes and edges. Set `subtitle` for compact lists, `summary` for the introduction and metadata, `archNote` for preview technologies, and `links` for public resources. Source is appended from `sourceUrl`. Choose exactly one `primaryImage` or `benchmark`. A positive `featuredOrder` places the project on the homepage; omit it to keep just the archive and case study. Source-only projects belong in `src/data/projects.ts`.
+**Projects:** Add `src/content/work/<slug>.mdx` for `/work/<slug>/`. Copy an existing entry for the diagram nodes and edges. Set `subtitle` for compact lists, `summary` for the introduction and metadata, `archNote` for preview technologies, and `links` for public resources. Source is appended from `sourceUrl`. Choose exactly one `primaryImage` or `benchmark`. `featuredOrder` sets the position on `/work/`; projects without it come after the others. Set `note` to link the related article. The homepage picks its projects in `src/components/home/`. Source-only projects belong in `src/data/projects.ts`.
 
-**Blog:** Add `src/content/blog/<slug>.md` with `title`, `description` and optional `seoTitle` and quoted `published` date. Future dates become visible on the first build on or after that UTC date.\n\n**Notes:** Add `src/content/notes/<slug>.mdx` with `title` and `description`. Set `published` to a quoted ISO date (`YYYY-MM-DD`) when the publication date is known. Dated notes sort newest first. The notes index and navigation appear only when there is published content.
+**Blog:** Add `src/content/blog/<slug>.md` with `title`, `description` and optional `seoTitle` and quoted `published` date. Future dates become visible on the first build on or after that UTC date.
+
+**Notes:** Add `src/content/notes/<slug>.mdx` with `title` and `description`. Set `published` to a quoted ISO date (`YYYY-MM-DD`) when the publication date is known. Dated notes sort newest first. The notes index and navigation appear only when there is published content.
 
 Set `draft: true` in either collection to exclude an entry from routes, listings, and the sitemap. Check contextual links in other articles when moving an entry back to draft.
 

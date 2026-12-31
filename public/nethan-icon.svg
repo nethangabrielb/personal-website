@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <title>Nethan Bagasbas</title>
-  <rect width="32" height="32" rx="6" fill="#09090B"/>
-  <path fill="#FFF" d="M7 26V6h4l10 13V6h4v20h-4L11 13v13z"/>
+  <path fill="#1b32d1" d="M0 0h32v32H0z"/>
+  <path fill="#ffdc2b" d="M0 0h4v32H0z"/>
+  <path fill="#FFF" d="M9 26V6h4l9 13V6h4v20h-4L13 13v13z"/>
 </svg>

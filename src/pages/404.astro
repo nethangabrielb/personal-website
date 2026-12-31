@@ -1,18 +1,11 @@
 ---
-import Gateway from "@/components/Gateway.astro";
+import PageTitle from "@/components/PageTitle.astro";
 import { SITE } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
-
-<BaseLayout
-  title={`Not found — ${SITE.name}`}
-  description="The requested page could not be found."
-  canonicalPath="/404"
-  scene
->
-  <Gateway>
-    <h1 class="display text-[clamp(3rem,7vw,5.5rem)]">Page not found</h1>
-    <p class="mt-5 text-xl text-balance">You’ve fallen somewhere deeper than expected. There’s no page at this address.</p>
-    <a href="/" class="primary-link mt-4">Climb back home</a>
-  </Gateway>
+<BaseLayout title={`Page not found — ${SITE.name}`} description="The requested page could not be found." canonicalPath="/404">
+  <PageTitle title="Page not found" class="min-h-[70svh]">
+    <p class="mt-5 max-w-[46ch] text-xl">There’s nothing at this address. The link may be old, or it may have a typo.</p>
+    <p class="mt-7"><a href="/" class="btn btn-light">Go to the homepage</a></p>
+  </PageTitle>
 </BaseLayout>

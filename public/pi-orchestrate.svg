@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" fill="none" stroke="#E9E6DC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
   <title>Pi Orchestrate: two models, one coding session</title>
   <style>
     @media (prefers-reduced-motion: no-preference) {
@@ -11,47 +11,41 @@
   </style>
   <defs>
     <pattern id="edge" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="skewY(-30)">
-      <path stroke="#3D4672" stroke-width="1.5" d="M2 0v8"/>
+      <path stroke="#93a1ff" stroke-width="1.5" d="M2 0v8"/>
     </pattern>
-    <g id="contacts" stroke="#3D4672" stroke-width="4">
+    <g id="contacts" stroke="#93a1ff" stroke-width="4">
       <path d="M0 0v12m12-5v12m12-5v12m12-5v12m12-5v12m12-5v12m12-5v12m12-5v12m12-5v12m12-5v12m12-5v12"/>
     </g>
     <g id="unit">
-      <path fill="#090B18" d="M-176 8 0-92 176 8v30L0 140l-176-102Z"/>
-      <path fill="#0E1430" d="M-176 8 0-94 176 8 0 110Z"/>
-      <path fill="#0E1430" d="M-145-10 0-94l145 84v27L0 101l-145-84Z"/>
+      <path fill="#0b1030" d="M-176 8 0-92 176 8v30L0 140l-176-102Z"/>
+      <path fill="#0d1a78" d="M-176 8 0-94 176 8 0 110Z"/>
+      <path fill="#0d1a78" d="M-145-10 0-94l145 84v27L0 101l-145-84Z"/>
       <path fill="url(#edge)" d="M0 74 145-10v27L0 101Z"/>
-      <path fill="#0E1430" d="M-145-10 0-94l145 84L0 74Z"/>
+      <path fill="#0d1a78" d="M-145-10 0-94l145 84L0 74Z"/>
       <use href="#contacts" x="-131" y="9"/>
       <g transform="scale(-1 1)"><use href="#contacts" x="-131" y="9"/></g>
-      <path fill="#0E1430" d="M-140-29 0-110l140 81v16L0 68l-140-81Z"/>
+      <path fill="#0d1a78" d="M-140-29 0-110l140 81v16L0 68l-140-81Z"/>
       <path d="M0 52v16"/>
       <path fill="currentColor" d="M-140-29 0-110l140 81L0 52Z"/>
-      <path stroke="#3D4672" stroke-width="3" d="m-157 40 46 27m12 7 7 4M156 41l-9 5m-10 6-8 5"/>
+      <path stroke="#93a1ff" stroke-width="3" d="m-157 40 46 27m12 7 7 4M156 41l-9 5m-10 6-8 5"/>
     </g>
-    <g id="route" stroke="#9DB8FF">
+    <g id="route" stroke="#ffdc2b">
       <path fill="none" pathLength="1" d="m333 191 125-72q22-13 44 0l74 43"/>
-      <path fill="none" pathLength="1" stroke="#3D4672" stroke-width="2" d="m318 183 140-81q22-13 44 0l117 68m-270 30 109-63q22-13 44 0l81 47"/>
-      <path fill="#9DB8FF" d="m580 145 24 33-41-5Z"/>
+      <path fill="none" pathLength="1" stroke="#93a1ff" stroke-width="2" d="m318 183 140-81q22-13 44 0l117 68m-270 30 109-63q22-13 44 0l81 47"/>
+      <path fill="#ffdc2b" d="m580 145 24 33-41-5Z"/>
     </g>
   </defs>
-  <path fill="#172353" stroke="none" d="M0 0h960v540H0Z"/>
-  <path fill="#1D2C65" stroke="none" d="M0 330C130 270 210 330 350 270S560 190 700 180 880 80 960 90V330C850 320 760 400 620 400S330 470 210 460 60 510 0 500Z"/>
-  <path fill="#263676" stroke="none" d="M0 400C120 350 230 390 370 330S620 260 730 240 880 170 960 160V240C850 250 750 320 610 320S340 410 220 410 60 450 0 445Z"/>
-  <path stroke="#E9E6DC" stroke-width="1.6" opacity="0.5" d="M227 202h0M181 326h0M688 52h0M198 208h0M504 307h0M676 47h0M545 347h0M445 197h0M13 151h0M942 184h0M871 294h0M711 172h0M237 66h0M175 64h0M70 162h0M498 146h0M286 259h0M755 207h0M310 359h0M743 377h0M663 380h0M686 409h0M278 72h0M854 403h0M854 99h0M502 387h0M1 5h0M599 192h0M335 269h0M625 342h0M438 425h0M141 337h0M114 260h0M708 114h0M740 209h0M125 399h0M23 277h0M959 24h0M846 1h0M874 253h0M382 289h0M638 300h0M779 222h0M679 32h0M369 418h0M465 434h0M485 100h0M871 426h0M760 148h0M277 208h0M209 352h0M396 257h0M507 306h0M593 202h0M449 289h0M40 139h0M552 350h0M392 17h0M539 337h0M8 326h0M526 179h0M721 375h0M640 293h0M431 244h0M767 339h0M671 297h0M439 364h0M22 137h0M89 150h0M141 363h0"/>
-  <path stroke="#E9E6DC" stroke-width="2.8" opacity="0.8" d="M307 136h0M543 434h0M814 385h0M742 163h0M115 328h0M781 149h0M892 352h0M34 68h0M509 276h0M178 44h0M10 404h0M234 279h0M891 405h0M604 422h0M482 187h0M652 234h0M813 426h0M507 168h0M32 94h0M758 131h0M952 317h0M647 94h0"/>
-  <path fill="#090B18" stroke="none" d="M0 540V498l70-9 90 7 84-10 96 8 110-7 92 9 104-8 88 6 96-9 130 9v46Z"/>
+  <path fill="#1b32d1" stroke="none" d="M0 0h960v540H0Z"/>
   <use href="#route" transform="translate(0 -20)"/>
   <use href="#route" transform="rotate(180 480 235)"/>
-  <path fill="#9DB8FF" stroke="none" transform="translate(480 93) scale(1.5)" d="M0-14Q1-1 9 0 1 1 0 14-1 1-9 0-1-1 0-14Z"/><path fill="#9DB8FF" stroke="none" transform="translate(480 357) scale(1.5)" d="M0-14Q1-1 9 0 1 1 0 14-1 1-9 0-1-1 0-14Z"/>
   <g transform="translate(249 222)">
-    <use href="#unit" color="#E9E6DC"/>
-    <path transform="matrix(1 .58 -1 .58 0 -29)" stroke="none" fill="#0E1430" d="M-50-37H48v19H33v33q0 9 11 7v17q-34 6-34-20v-37H-12q0 38-6 57h-24q8-23 8-57h-16Z"/>
+    <use href="#unit" color="#fff"/>
+    <path transform="matrix(1 .58 -1 .58 0 -29)" stroke="none" fill="#0d1a78" d="M-50-37H48v19H33v33q0 9 11 7v17q-34 6-34-20v-37H-12q0 38-6 57h-24q8-23 8-57h-16Z"/>
   </g>
   <g transform="translate(711 222)">
-    <use href="#unit" color="#263676"/>
+    <use href="#unit" color="#1b32d1"/>
     <path transform="matrix(1 .58 -1 .58 0 -29)" stroke-width="9" stroke-linecap="square" d="m-34-21-23 21 23 21M34-21 57 0 34 21M11-36l-22 72"/>
   </g>
-  <text fill="#E9E6DC" transform="translate(249 440)" stroke="none" text-anchor="middle" font-family="Georgia, serif" font-size="39.1">Orchestrator</text>
-  <text fill="#E9E6DC" transform="translate(711 440)" stroke="none" text-anchor="middle" font-family="Georgia, serif" font-size="39.1">Executor</text>
+  <text fill="#fff" transform="translate(249 440)" stroke="none" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="39.1">Orchestrator</text>
+  <text fill="#fff" transform="translate(711 440)" stroke="none" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="39.1">Executor</text>
 </svg>

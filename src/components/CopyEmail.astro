@@ -1,42 +1,42 @@
 ---
 import { SITE } from "@/data/site";
 ---
-<!-- BaseLayout binds every [data-copy-email] button. -->
-<button
-              type="button"
-              data-copy-email={SITE.email}
-              class="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[2px] bg-ink px-5 font-medium text-bg transition-[background-color,transform] duration-150 ease-out hover:bg-star active:scale-[0.97] motion-reduce:active:scale-100"
-              style="-webkit-tap-highlight-color: transparent;"
-            >
-              <span
-                class="relative inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
-                aria-hidden="true"
-              >
-                <svg
-                  data-copy-icon
-                  class="absolute h-3.5 w-3.5 transition-[opacity,transform] duration-200 ease-out"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.75"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
-                <svg
-                  data-check-icon
-                  class="absolute h-3.5 w-3.5 opacity-0 scale-75 transition-[opacity,transform] duration-200 ease-out"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
-              </span>
-              <span data-copy-label>{SITE.email}</span>
-            </button>
+<copy-email class="contents" data-email={SITE.email}>
+  <button type="button" class="btn">Copy email address</button>
+  <span role="status" class="sr-only"></span>
+</copy-email>
+
+<script>
+  class CopyEmail extends HTMLElement {
+    private reset = 0;
+
+    connectedCallback() {
+      const button = this.querySelector("button")!;
+      const status = this.querySelector("[role=status]")!;
+      const label = button.textContent;
+      button.onclick = async () => {
+        window.clearTimeout(this.reset);
+        try {
+          await navigator.clipboard.writeText(this.dataset.email!);
+          button.textContent = "Copied";
+          status.textContent = "Email address copied.";
+        } catch {
+          button.textContent = "Couldn’t copy";
+          status.textContent = `Couldn’t copy. The address is ${this.dataset.email}.`;
+        }
+        this.reset = window.setTimeout(() => {
+          button.textContent = label;
+          status.textContent = "";
+        }, 2000);
+      };
+    }
+
+    disconnectedCallback() { window.clearTimeout(this.reset); }
+  }
+  customElements.define("copy-email", CopyEmail);
+</script>
+
+<style>
+  /* Holds its width while the label changes. */
+  button { min-width: 13.5rem; }
+</style>

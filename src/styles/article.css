@@ -1,34 +1,31 @@
 @import "katex/dist/katex.min.css";
 
 .prose-decisions.article-markdown {
-  :is(h1, h2, h3, h4, h5, h6, dt) {
-    color: var(--ink);
-    font-family: var(--font-display);
-    font-weight: 600;
-    line-height: 1.2;
-  }
+  font-size: 1.125rem;
+  line-height: 1.6;
 
+  :is(h1, h2, h3, h4, h5, h6, dt) { font-weight: 700; line-height: 1.2; text-wrap: balance; }
   h1 { font-size: 2.1rem; }
-  h2 { font-size: 1.8rem; }
-  h3 { font-size: 1.4rem; }
-  :is(h5, h6) { font-size: 1.1rem; }
-  h6 { color: var(--ink-secondary); }
+  h2 { font-size: 1.75rem; font-weight: 800; font-stretch: 112%; }
+  h3 { font-size: 1.35rem; }
+  :is(h5, h6) { font-size: 1.05rem; }
+  h6 { color: var(--soft); }
 
-  > * + :is(h1, h4, h5, h6, ul) { margin-top: 1.5rem; }
+  > * + :is(h1, h4, h5, h6) { margin-top: 1.75rem; }
+  > * + h2 { margin-top: 3.25rem; }
   :is(li, blockquote) > * + *, dd + dt { margin-top: 0.75rem; }
   dd { padding-inline-start: 1.125rem; }
-  hr { margin-block: 2rem; border-color: var(--border); }
+  hr { margin-block: 2.5rem; border-color: var(--line); }
 
   li:has(> input[type="checkbox"], > p > input[type="checkbox"]) {
-    padding-inline-start: 0;
-    &::before { display: none; }
-    input { accent-color: var(--ink); margin-inline-end: 0.25rem; }
+    margin-inline-start: -1.25rem;
+    list-style: none;
+    input { accent-color: var(--blue); margin-inline-end: 0.25rem; }
   }
 
   :not(pre) > code {
-    background: var(--surface);
-    border-radius: 4px;
-    padding: 0.125rem 0.25rem;
+    background: var(--ground);
+    padding: 0.1rem 0.3rem;
   }
 
   .table-scroll, .katex-display {
@@ -39,17 +36,17 @@
 
   table { text-align: start; overflow-wrap: normal; }
   :is(th, td) { padding: 0.625rem 0.75rem; vertical-align: top; }
-  .table-scroll th { background: var(--surface); text-align: inherit; }
+  .table-scroll th { background: var(--ground); text-align: inherit; }
 
-  .katex { color: var(--ink); font-size: 1.1em; }
+  .katex { font-size: 1.1em; }
   .katex-display { padding-block: 0.5rem; }
   .katex-display > .katex { min-width: max-content; }
   .katex-error { font-family: var(--font-mono); text-decoration: underline dotted; }
 
   .footnotes {
-    margin-top: 2.25rem;
-    border-top: 1px solid var(--border);
+    margin-top: 3rem;
+    border-top: 2px solid var(--ink);
     padding-top: 1rem;
-    font-size: 0.875rem;
+    font-size: 0.95rem;
   }
 }

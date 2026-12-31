@@ -1,0 +1,23 @@
+---
+import NoteList from "@/components/NoteList.astro";
+import { homepageArticles } from "@/data/notes";
+
+const articles = await homepageArticles();
+const rules = [
+  { title: "I measure before I believe it", text: "Trimming old text looked like an easy win for VCTX. In my tests it raised the cost by 43.7%, so I built something else." },
+  { title: "I check that the tests can fail", text: "When I set up our test pipeline at Inventra, I added failing tests on purpose to prove it would block them." },
+  { title: "I don’t take AI’s word for it", text: "I once let AI agents review each other. They ran for 7 hours and added 13,000 lines. Now my scripts run the tests themselves and limit the reviews." },
+  { title: "I fix what people report", text: "A VCTX user found a bug that could overwrite saved work. I fixed it." },
+];
+---
+<section id="how" class="section bg-ink text-white">
+  <h2>How I work</h2>
+  <ul class="mt-10 grid gap-x-[5vw] gap-y-9 min-[821px]:grid-cols-2">
+    {rules.map(({ title, text }) => <li><h3>{title}</h3><p class="mt-2 max-w-[48ch]">{text}</p></li>)}
+  </ul>
+  {articles.length > 0 && <div id="writing" class="mt-[clamp(56px,7vw,96px)]">
+    <h2 class="display-sm mb-8">Articles I’ve written</h2>
+    <NoteList notes={articles} level={3} />
+    <p class="links"><a href="/notes/">All articles</a></p>
+  </div>}
+</section>
